@@ -6,3 +6,5 @@ public import QIG.PurityEntanglementBound
 public import QIG.ChoiEquivalence
 public import QIG.PartialTransposePPT
 public import QIG.BondDimensionFloor
+public import QIG.ChannelFidelity
+public import QIG.KnillLaflammeQEC

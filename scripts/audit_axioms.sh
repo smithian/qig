@@ -149,6 +149,42 @@ import QIG
 #print axioms QIG.parallel_bell_bond_dimension_floor
 #print axioms QIG.parallel_bell_exact_bond_dimension_floor
 #print axioms QIG.parallel_bell_exponential_bond_dimension_floor
+
+-- Phase 3: QIG.ChannelFidelity (15)
+#print axioms QIG.entanglementFidelityOfMap_eq_quadForm
+#print axioms QIG.entanglementFidelity_kraus_eq
+#print axioms QIG.entanglementFidelity_eq_of_choi_eq
+#print axioms QIG.entanglementFidelity_eq_of_apply_eq
+#print axioms QIG.entanglementFidelity_nonneg
+#print axioms QIG.entanglementFidelity_le_one
+#print axioms QIG.idChannel_apply
+#print axioms QIG.entanglementFidelity_idChannel
+#print axioms QIG.entanglementFidelity_unitaryChannel
+#print axioms QIG.entanglementFidelity_depolarizingChannel
+#print axioms QIG.abs_re_trace_mul_le_frobNorm
+#print axioms QIG.frobNorm_smul_real
+#print axioms QIG.frobNorm_bellState
+#print axioms QIG.abs_entanglementFidelityOfMap_sub_le
+#print axioms QIG.abs_entanglementFidelity_sub_le_of_choi_dist
+
+-- Phase 3: QIG.KnillLaflammeQEC (17)
+#print axioms QIG.CodeProjector.posSemidef
+#print axioms QIG.isCodeState_iff
+#print axioms QIG.knill_laflamme_operator_scalar_of_density_recovery
+#print axioms QIG.knill_laflamme_necessity
+#print axioms QIG.knill_laflamme_orthogonal_sufficiency
+#print axioms QIG.knill_laflamme_general_sufficiency
+#print axioms QIG.bitFlipPerm_involutive
+#print axioms QIG.bitFlipOp_conjTranspose
+#print axioms QIG.bitFlipOp_mul_self
+#print axioms QIG.bitFlipOp_syndrome_orth
+#print axioms QIG.bitFlipNoise_knill_laflamme
+#print axioms QIG.bitFlipRecovery_corrects_bitFlipNoise
+#print axioms QIG.encodeLogicalQubit_isCodeState
+#print axioms QIG.bitFlipRecovery_corrects_encoded_qubit
+#print axioms QIG.logicalPlusState_coherence_ne_zero
+#print axioms QIG.logicalPlusState_isCodeState
+#print axioms QIG.bitFlipRecovery_corrects_logicalPlus
 EOF
 )"
 echo "${axioms_out}"
@@ -167,7 +203,7 @@ dep_lines = [
     for ln in out.splitlines()
     if "depends on axioms:" in ln or "does not depend on any axioms" in ln
 ]
-expected = 96
+expected = 128
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)
