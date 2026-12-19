@@ -42,6 +42,7 @@ echo "=== 5. Running Lean kernel #print axioms audit ==="
 axioms_out="$(lake env lean --stdin <<'EOF'
 import QIG
 
+-- Phase 1: QIG.PartialTrace (18)
 #print axioms QIG.trace_partialTraceRight
 #print axioms QIG.trace_partialTraceLeft
 #print axioms QIG.conjTranspose_partialTraceRight
@@ -61,6 +62,7 @@ import QIG
 #print axioms QIG.bellState_reduced_re_trace_sq
 #print axioms QIG.bellState_strictly_separates_from_product
 
+-- Phase 1: QIG.ChoiKraus (12)
 #print axioms QIG.KrausChannel.isHermitian_apply
 #print axioms QIG.KrausChannel.posSemidef_apply
 #print axioms QIG.KrausChannel.trace_apply
@@ -74,6 +76,7 @@ import QIG
 #print axioms QIG.rank_choiMatrix_depolarizingChannel
 #print axioms QIG.depolarizingChannel_min_kraus_count
 
+-- Phase 1: QIG.PurityEntanglementBound (21)
 #print axioms QIG.frobNormSq_eq_re_trace_mul_conjTranspose
 #print axioms QIG.frobNormSq_eq_re_trace_conjTranspose_mul
 #print axioms QIG.frobNorm_add_le
@@ -95,6 +98,57 @@ import QIG
 #print axioms QIG.bellState_cannot_collapse_to_rank_one
 #print axioms QIG.bellState_frob_dist_to_pure_product_ge
 #print axioms QIG.bellState_separation_margin_pos
+
+-- Phase 2: QIG.ChoiEquivalence (13)
+#print axioms QIG.posSemidef_eq_mul_conjTranspose_minimalFactor
+#print axioms QIG.matrix_eq_sum_single
+#print axioms QIG.linearMap_eq_of_choiMatrixOfMap_eq
+#print axioms QIG.choiMatrix_choiToMinimalKraus
+#print axioms QIG.choiToMinimalKraus_apply
+#print axioms QIG.choi_posSemidef_to_minimal_kraus
+#print axioms QIG.choi_posSemidef_iff_exists_kraus
+#print axioms QIG.minimal_kraus_rank_eq_choi_rank
+#print axioms QIG.stinespringIsometryOfOps_conjTranspose_mul_self
+#print axioms QIG.stinespring_isometry_iff
+#print axioms QIG.stinespringIsometry_conjTranspose_mul_self
+#print axioms QIG.partialTraceRight_stinespring_eq_apply
+#print axioms QIG.stinespring_dilation_of_choi
+
+-- Phase 2: QIG.PartialTransposePPT (21)
+#print axioms QIG.posSemidef_smul_of_nonneg
+#print axioms QIG.posSemidef_kronecker
+#print axioms QIG.partialTransposeRight_involutive
+#print axioms QIG.trace_partialTransposeRight
+#print axioms QIG.conjTranspose_partialTransposeRight
+#print axioms QIG.isHermitian_partialTransposeRight
+#print axioms QIG.partialTransposeRight_kronecker
+#print axioms QIG.posSemidef_partialTransposeRight_of_separable
+#print axioms QIG.SeparableDensity.posSemidef_partialTransposeRight
+#print axioms QIG.maxMixedState_rank
+#print axioms QIG.maxMixedState_purity
+#print axioms QIG.maxMixedState_isSeparable
+#print axioms QIG.partialTransposeRight_bellState
+#print axioms QIG.antisymVec_quadForm_one
+#print axioms QIG.antisymVec_quadForm_swap
+#print axioms QIG.antisymVec_quadForm_partialTransposeRight_bellState
+#print axioms QIG.not_posSemidef_partialTransposeRight_bellState
+#print axioms QIG.not_isSeparable_bellState
+#print axioms QIG.antisymVec_quadForm_partialTransposeRight_isotropic
+#print axioms QIG.not_posSemidef_partialTransposeRight_isotropic
+#print axioms QIG.not_isSeparable_isotropic
+
+-- Phase 2: QIG.BondDimensionFloor (11)
+#print axioms QIG.partialTraceRight_bondCut_eq_mul_conjTranspose
+#print axioms QIG.rank_reduced_bondCut_le
+#print axioms QIG.one_le_bondDim_mul_purity
+#print axioms QIG.inv_purity_le_bondDim
+#print axioms QIG.renyi2Entropy_le_logb_bondDim
+#print axioms QIG.certified_bond_dimension_floor_of_reduced_approx
+#print axioms QIG.certified_bond_dimension_floor_of_frob_approx
+#print axioms QIG.bellBondCutState_toDensityMatrix
+#print axioms QIG.parallel_bell_bond_dimension_floor
+#print axioms QIG.parallel_bell_exact_bond_dimension_floor
+#print axioms QIG.parallel_bell_exponential_bond_dimension_floor
 EOF
 )"
 echo "${axioms_out}"
@@ -105,9 +159,15 @@ import sys
 
 out = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
-entries = re.findall(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", out, flags=re.S)
-dep_lines = [ln.strip() for ln in out.splitlines() if "depends on axioms:" in ln]
-expected = 51
+entries_dep = re.findall(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", out, flags=re.S)
+entries_none = re.findall(r"'([^']+)'\s+does not depend on any axioms", out)
+entries = [(thm, body) for thm, body in entries_dep] + [(thm, "") for thm in entries_none]
+dep_lines = [
+    ln.strip()
+    for ln in out.splitlines()
+    if "depends on axioms:" in ln or "does not depend on any axioms" in ln
+]
+expected = 96
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)
