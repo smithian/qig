@@ -20,6 +20,10 @@ Phase 3 formalization of Schumacher entanglement fidelity for finite-dimensional
    `entanglementFidelity_depolarizingChannel = 1 / d^2`.
 4. **Choi-Perturbation Fidelity Stability (`abs_entanglementFidelityOfMap_sub_le`):**
    `|F_e(Φ) - F_e(Ψ)| ≤ ‖J(Φ) - J(Ψ)‖_F / d`.
+
+Scope: finite-dimensional complex matrix channels on `Matrix (Fin d) (Fin d) ℂ`. The
+perturbation stability bound is measured in Frobenius norm `frobNorm (J(Φ) - J(Ψ))`, not
+diamond norm or trace distance.
 -/
 
 @[expose] public section
@@ -34,9 +38,9 @@ namespace QIG
 
 /-- Entanglement fidelity of a matrix map `Φ` on `Fin d` against the identity channel,
 computed as `Re Tr(|Φ_d⟩⟨Φ_d| * (d⁻¹ • J(Φ)))`. -/
-def entanglementFidelityOfMap {d : ℕ} (hd : 0 < d)
+def entanglementFidelityOfMap {d : ℕ} (_hd : 0 < d)
     (Φ : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ) : ℝ :=
-  Complex.re (((bellState d hd).val * ((d : ℂ)⁻¹ • choiMatrixOfMap Φ)).trace)
+  Complex.re ((pureProjector (bellVec d) * ((d : ℂ)⁻¹ • choiMatrixOfMap Φ)).trace)
 
 /-- Entanglement fidelity of a finite Kraus channel `Φ` on `Fin d`. -/
 def entanglementFidelity {d r : ℕ} (hd : 0 < d) (Φ : KrausChannel (Fin d) (Fin d) r) : ℝ :=
@@ -49,7 +53,7 @@ theorem entanglementFidelityOfMap_eq_quadForm {d : ℕ} (hd : 0 < d)
       Complex.re (star (bellVec d) ⬝ᵥ (((d : ℂ)⁻¹ • choiMatrixOfMap Φ) *ᵥ bellVec d)) := by
   unfold entanglementFidelityOfMap
   congr 1
-  simp only [bellState, pureProjector_apply, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+  simp only [pureProjector_apply, Matrix.trace, Matrix.diag, Matrix.mul_apply,
     dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
@@ -132,6 +136,7 @@ theorem entanglementFidelity_kraus_eq {d r : ℕ} (hd : 0 < d)
     push_cast
     ring
   unfold entanglementFidelity entanglementFidelityOfMap
+  change Complex.re (((bellState d hd).val * ((d : ℂ)⁻¹ • choiMatrixOfMap Φ.apply)).trace) = _
   rw [htr, Complex.ofReal_re]
 
 /-- Entanglement fidelity depends solely on the Choi matrix. -/
@@ -246,6 +251,8 @@ theorem entanglementFidelity_depolarizingChannel {d : ℕ} (hd : 0 < d) :
     push_cast
     ring
   unfold entanglementFidelity entanglementFidelityOfMap
+  change Complex.re
+    (((bellState d hd).val * ((d : ℂ)⁻¹ • choiMatrixOfMap (depolarizingChannel d hd).apply)).trace) = _
   rw [htr, Complex.ofReal_re]
 
 /-!
@@ -344,7 +351,7 @@ theorem abs_entanglementFidelityOfMap_sub_le {d : ℕ} (hd : 0 < d)
           (((d : ℝ)⁻¹ : ℂ) • (choiMatrixOfMap Φ - choiMatrixOfMap Ψ))).trace) := by
     unfold entanglementFidelityOfMap
     rw [← Complex.sub_re, ← Matrix.trace_sub, ← Matrix.mul_sub, ← smul_sub]
-    simp [Complex.ofReal_natCast]
+    simp [Complex.ofReal_natCast, bellState]
   rw [hdiff]
   calc
     |Complex.re (((bellState d hd).val *

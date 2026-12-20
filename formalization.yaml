@@ -1,0 +1,250 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "QIG: Formalized Finite-Dimensional Quantum Information Theory in Lean 4"
+  description: >-
+    Standalone Mathlib-only Lean 4.37.0 formalization of core finite-dimensional quantum
+    information theory (complex matrices `Matrix n n ℂ` over `[Fintype n] [DecidableEq n]`,
+    built natively on Lean's module system). Covers density matrices, bipartite partial trace
+    positivity and Kronecker factorization, Kraus channels and the Choi-Jamiolkowski
+    isomorphism (exact CPTP equivalence, minimal-rank spectral reconstruction, and minimal
+    Stinespring isometry dilation), Rényi-2 purity `Re Tr(ρ^2)` rank bounds and Frobenius
+    perturbation floors, the Peres-Horodecki partial transpose (PPT) criterion with the
+    sharp d-qudit isotropic entanglement threshold `p < d / (d + 1)` (`2 ≤ d`, `0 ≤ p`),
+    bipartite bond-cut matrix factorizations (`Ψ = A * B` across virtual bond `Fin D`,
+    certifying `2^k ≤ D` for approximate parallel Bell pairs within Frobenius error
+    `ε ≤ 1 / (3 * (2^k)^2)`), Schumacher entanglement fidelity with Frobenius Choi-distance
+    stability (`≤ ε / d`), and exact subspace Knill-Laflamme quantum error correction
+    (`P * ρ * P = ρ → R.apply (E.apply ρ) = ρ`) verified on the 3-qubit single-bit-flip
+    repetition code on `Fin 8`.
+  authors:
+    - "Ian W. Smith"
+  responsible_maintainers:
+    - "Ian W. Smith"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Completely Positive Linear Maps on Complex Matrices"
+    authors:
+      - "Man-Duen Choi"
+    id: "Linear Algebra Appl. 10 (1975), 285-290 (doi:10.1016/0024-3795(75)90075-0)"
+    type: "paper"
+    location: "Theorem 1 and Theorem 2"
+    relationship: "formalizes"
+    note: "Finite-dimensional `Matrix _ _ ℂ` Choi-Jamiolkowski CPTP characterization, Kraus decomposition, and exact minimal Kraus rank equality."
+  - title: "Positive Functions on C*-Algebras"
+    authors:
+      - "W. Forrest Stinespring"
+    id: "Proc. Amer. Math. Soc. 6 (1955), 211-216 (doi:10.1090/S0002-9939-1955-0069403-4)"
+    type: "paper"
+    location: "Theorem 1 (finite-dimensional matrix-algebra specialization)"
+    relationship: "formalizes"
+    note: "Specialized to finite-dimensional complex matrix algebras, yielding a minimal Stinespring isometry `V : Matrix (m × Fin (choiMatrixOfMap Φ).rank) n ℂ`."
+  - title: "States, Effects, and Operations: Fundamental Notions of Quantum Theory"
+    authors:
+      - "Karl Kraus"
+    id: "Lecture Notes in Physics 190, Springer (1983) (doi:10.1007/3-540-12732-1)"
+    type: "book"
+    location: "Chapter 3 (operator-sum representation)"
+    relationship: "background"
+    note: "Finite-dimensional operator-sum representation of completely positive trace-preserving channels."
+  - title: "Separability Criterion for Density Matrices"
+    authors:
+      - "Asher Peres"
+    id: "Phys. Rev. Lett. 77 (1996), 1413-1415 (doi:10.1103/PhysRevLett.77.1413)"
+    type: "paper"
+    location: "Section I (partial transposition criterion)"
+    relationship: "formalizes"
+    note: "Finite-dimensional bipartite partial transpose positivity (PPT) necessity condition for separable states."
+  - title: "Separability of Mixed States: Necessary and Sufficient Conditions"
+    authors:
+      - "Michał Horodecki"
+      - "Paweł Horodecki"
+      - "Ryszard Horodecki"
+    id: "Phys. Lett. A 223 (1996), 1-8 (doi:10.1016/S0375-9601(96)00706-2)"
+    type: "paper"
+    location: "Theorem 1 and Theorem 2"
+    relationship: "formalizes"
+    note: "Finite-dimensional PPT necessity criterion (only the necessity direction is formalized here, not the 2×2/2×3 sufficiency direction)."
+  - title: "Reduction criterion of separability and limits for a class of distillation protocols"
+    authors:
+      - "Michał Horodecki"
+      - "Paweł Horodecki"
+    id: "Phys. Rev. A 59 (1999), 4206-4216 (doi:10.1103/PhysRevA.59.4206)"
+    type: "paper"
+    location: "Section IV (isotropic states entanglement threshold)"
+    relationship: "formalizes"
+    note: "Formalizes the non-separability half for d-qudit isotropic mixtures `(1 - p) |Φ_d⟩⟨Φ_d| + p I / d^2` for `2 ≤ d` and `0 ≤ p < d / (d + 1)` via PPT negativity."
+  - title: "Sending Entanglement Through Noisy Quantum Channels"
+    authors:
+      - "Benjamin Schumacher"
+    id: "Phys. Rev. A 54 (1996), 2614-2628 (doi:10.1103/PhysRevA.54.2614)"
+    type: "paper"
+    location: "Section IV (Eq. 21, operator-sum entanglement fidelity)"
+    relationship: "formalizes"
+    note: "Finite-dimensional entanglement fidelity Kraus trace-squared formula; companion Choi stability bound is stated in Frobenius norm `frobNorm`."
+  - title: "Theory of Quantum Error-Correcting Codes"
+    authors:
+      - "Emanuel Knill"
+      - "Raymond Laflamme"
+    id: "Phys. Rev. A 55 (1997), 900-911 (doi:10.1103/PhysRevA.55.900)"
+    type: "paper"
+    location: "Theorem 3.1"
+    relationship: "formalizes"
+    note: "Necessary and sufficient algebraic conditions for exact subspace quantum error correction (`P * ρ * P = ρ`) over finite-dimensional complex matrices."
+  - title: "Efficient Classical Simulation of Slightly Entangled Quantum Computations"
+    authors:
+      - "Guifré Vidal"
+    id: "Phys. Rev. Lett. 91 (2003), 147902 (doi:10.1103/PhysRevLett.91.147902)"
+    type: "paper"
+    location: "Eq. (1)-(3) (bipartite Schmidt/bond-cut rank)"
+    relationship: "adapts"
+    note: "Adapted to finite-dimensional bipartite bond-cut matrix factorizations (`Ψ = A * B` across `Fin D`) with Rényi-2 purity and Frobenius perturbation bounds."
+
+related_formalizations: []
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "cs.IT"
+  msc2020:
+    - "81P45"
+    - "81P40"
+    - "81P70"
+    - "15A69"
+    - "47L90"
+
+status:
+  scope: >-
+    Complete finite-dimensional Lean 4.37.0 formalization (`Matrix n n ℂ` over
+    `[Fintype n] [DecidableEq n]`) across 8 library modules (QIG.PartialTrace, QIG.ChoiKraus,
+    QIG.PurityEntanglementBound, QIG.ChoiEquivalence, QIG.PartialTransposePPT,
+    QIG.BondDimensionFloor, QIG.ChannelFidelity, QIG.KnillLaflammeQEC) plus Challenge/Solution
+    interface covering 134 audited declarations with 0 sorrys and standard axioms only. Does
+    not cover infinite-dimensional Hilbert spaces, trace/diamond-norm perturbation bounds, von
+    Neumann entropy, general tensor-network graph-contraction compilers, approximate QEC,
+    fault-tolerant thresholds, or Shor/Steane CSS codes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "QIG.choi_kraus_stinespring_equivalence"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Unified CPTP equivalence, IsLeast/sInf minimal Kraus rank equality, and minimal Stinespring isometry dilation under [Nonempty n] [Nonempty m]; proved in Solution.lean from QIG/ChoiEquivalence.lean and QIG/ChoiKraus.lean."
+    - declaration: "QIG.peres_horodecki_ppt_and_isotropic_threshold"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Unified Peres-Horodecki PPT necessity and d-qudit isotropic non-separability threshold (2 ≤ d, 0 ≤ p < d / (d + 1)); proved in Solution.lean from QIG/PartialTransposePPT.lean."
+    - declaration: "QIG.schumacher_entanglement_fidelity_and_stability"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Unified Schumacher Kraus trace-squared formula, [0, 1] range bounds, and Frobenius Choi-distance stability (≤ ε / d) for 0 < d; proved in Solution.lean from QIG/ChannelFidelity.lean."
+    - declaration: "QIG.parallel_bell_bond_dimension_floor_exact"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Exponential bipartite bond-cut dimension floor (2^k ≤ D for 1 ≤ k, 0 ≤ ε ≤ 1 / (3 * (2^k)^2)); discharged from QIG.parallel_bell_exact_bond_dimension_floor in QIG/BondDimensionFloor.lean."
+    - declaration: "QIG.knill_laflamme_qec_equivalence"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Exact subspace Knill-Laflamme QEC necessity and general PSD-α sufficiency (for both Matrix and DensityMatrix code states) under C.P ≠ 0; proved in Solution.lean from QIG/KnillLaflammeQEC.lean."
+    - declaration: "QIG.nonvacuity_qig_challenge_bundle"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      note: "Joint non-vacuity witness exercising all pillars on Fin 2 and Fin 8, including depolarizing Choi rank 4 with entanglement fidelity 1/4, isotropic entanglement at p = 1/2, tight bond-cut Bell state at D = 2, and coherent 3-qubit bit-flip recovery on |+_L⟩⟨+_L|."
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: "Human mathematical specification, theorem selection, Challenge interface design, and formalization metadata authoring."
+      notes: "Human author specified definitions, exact statements, and audited all Lean declarations and proof architectures."
+    - method: "agent"
+      framework: "Interactive agentic Lean 4 engineering environment"
+      tool_setup: "Lean 4.37.0 compiler, built-in leanchecker, lake comparator, and automated zero-trust axiom/token audit scripts."
+      notes: >-
+        AI coding agents assisted with Lean 4 proof mechanization, Mathlib4 lemma search, and
+        audit script/CI scaffolding under human direction and mandatory kernel replay
+        (0 sorry, 0 custom axioms).
+  notes: >-
+    Every Lean proof obligation in QIG/ and Solution.lean is verified directly by the Lean
+    4.37.0 kernel, replayed via `lake env leanchecker`, matched against Challenge.lean via
+    `lake comparator`, and audited via `#print axioms`.
+
+fidelity:
+  divergences: >-
+    All systems are finite-dimensional (`Matrix n n ℂ` over `[Fintype n] [DecidableEq n]`),
+    not infinite-dimensional separable Hilbert spaces. Perturbation bounds in
+    PurityEntanglementBound, ChannelFidelity, and BondDimensionFloor use the Frobenius norm
+    (`frobNorm`) and Rényi-2 purity `Re Tr(ρ^2)` rather than trace distance, diamond norm, or
+    von Neumann entropy (with explicit tolerances such as `ε ≤ 1 / (3 * (2^k)^2)` and
+    `ε / d`). BondDimensionFloor models bipartite bond-cut matrix factorizations (`Ψ = A * B`
+    across `Fin D`) without formalizing a general tensor-network graph-contraction compiler.
+    PartialTransposePPT proves the necessity direction of PPT and non-separability of
+    isotropic states for `2 ≤ d` and `0 ≤ p < d / (d + 1)`, without the `2×2`/`2×3`
+    sufficiency theorem or the separability proof for `p ≥ d / (d + 1)`. KnillLaflammeQEC
+    proves exact subspace QEC (`P * ρ * P = ρ → R.apply (E.apply ρ) = ρ`) and the 3-qubit
+    single-bit-flip repetition code on `Fin 8`, without approximate QEC, fault-tolerant
+    thresholds, or Shor/Steane CSS codes. Challenge.lean exports 6 consolidated compared
+    declarations (5 pillar theorem families plus a joint non-vacuity and coherent 3-qubit QEC
+    witness); additional companion theorems in QIG/ are proved with 0 sorrys and audited in
+    scripts/audit_axioms.sh.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ian W. Smith"
+  notes: >-
+    Zero-trust verification suite (`./scripts/audit_axioms.sh`, `lake comparator`,
+    `lake env leanchecker`, and `#print axioms`) plus human review of Challenge.lean,
+    comparator.json, and formalization.yaml prior to submission.
+
+alignment:
+  namespace: "QIG"
+  statements:
+    - source: "Choi (1975) CPTP equivalence & minimal Kraus rank; Stinespring (1955) minimal isometry dilation"
+      lean: "choi_kraus_stinespring_equivalence"
+      module: "Solution"
+      status: "proved"
+      note: "Proved in Solution from QIG.ChoiEquivalence and QIG.ChoiKraus under [Nonempty n] [Nonempty m] with explicit IsLeast certification of Nat.sInf; compared in comparator.json."
+    - source: "Peres (1996) / Horodecki (1996) PPT necessity; Horodecki-Horodecki (1999) isotropic threshold (p < d / (d + 1))"
+      lean: "peres_horodecki_ppt_and_isotropic_threshold"
+      module: "Solution"
+      status: "proved"
+      note: "Proved in Solution from QIG.PartialTransposePPT; compared in comparator.json."
+    - source: "Schumacher (1996) entanglement fidelity Kraus formula, [0, 1] bounds, and Frobenius Choi-distance stability (ε / d)"
+      lean: "schumacher_entanglement_fidelity_and_stability"
+      module: "Solution"
+      status: "proved"
+      note: "Proved in Solution from QIG.ChannelFidelity for 0 < d; compared in comparator.json."
+    - source: "Vidal (2003) approximate parallel-Bell bond-cut floor (2^k ≤ D)"
+      lean: "parallel_bell_bond_dimension_floor_exact"
+      module: "Solution"
+      status: "proved"
+      note: "Discharged in Solution from QIG.parallel_bell_exact_bond_dimension_floor; compared in comparator.json."
+    - source: "Knill-Laflamme (1997) exact subspace QEC necessity & general PSD-α sufficiency"
+      lean: "knill_laflamme_qec_equivalence"
+      module: "Solution"
+      status: "proved"
+      note: "Proved in Solution from QIG.KnillLaflammeQEC under C.P ≠ 0 for both Matrix and DensityMatrix code states; compared in comparator.json."
+    - source: "Joint non-vacuity and 3-qubit coherent bit-flip QEC witness"
+      lean: "nonvacuity_qig_challenge_bundle"
+      module: "Solution"
+      status: "proved"
+      note: "Proved in Solution on Fin 2 and Fin 8 using QIG witnesses; compared in comparator.json."

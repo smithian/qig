@@ -20,6 +20,10 @@ Phase 1 quantitative bounds linking Frobenius distance, Rényi-2 purity, and mat
    perturbation rank floors, partial-trace Frobenius contraction
    `frobNorm (Tr_B Δ) ≤ √|n| * frobNorm Δ`, and certified non-collapse theorems proving
    bounded-error approximations near `|Φ_d⟩⟨Φ_d|` cannot collapse to rank-1 product states.
+
+Scope: finite-dimensional complex matrices (`Matrix n n ℂ` over `[Fintype n] [DecidableEq n]`).
+All perturbation bounds use the Frobenius norm (`frobNorm`) and Rényi-2 purity `Re Tr(ρ^2)`,
+not trace distance, diamond norm, or von Neumann entropy.
 -/
 
 @[expose] public section

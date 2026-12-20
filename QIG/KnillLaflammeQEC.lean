@@ -24,6 +24,10 @@ Phase 3 formalization of exact quantum error correction in finite dimensions:
      `bitFlipRecovery`, exact correction of every encoded logical qubit state
      (`bitFlipRecovery_corrects_encoded_qubit`), and coherent superposition witness
      `logicalPlusState` (`|+_L⟩⟨+_L|`).
+
+Scope: finite-dimensional exact subspace quantum error correction (`P * ρ * P = ρ →
+R.apply (E.apply ρ) = ρ`) and the 3-qubit single-bit-flip repetition code on `Fin 8`. Does not
+formalize approximate QEC, fault-tolerant threshold theorems, or Shor/Steane CSS codes.
 -/
 
 @[expose] public section

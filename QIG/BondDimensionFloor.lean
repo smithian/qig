@@ -19,6 +19,11 @@ rank, Rényi-2 purity/entropy, and Frobenius approximation error:
 4. Tight witness (`bellBondCutState`) and exponential parallel-Bell lower bounds:
    `k` parallel Bell pairs (`d = 2^k`) require `2^k ≤ D` for `ε ≤ 1 / (3 * 4^k)` and
    `2^(k - 1) < D` for `ε ≤ 1 / (4 * 2^k)`.
+
+Scope: finite-dimensional bipartite bond-cut matrix factorizations (`Ψ = A * B` across virtual
+bond `Fin D`) under Frobenius norm `frobNorm`. This formalizes the cut-rank and Rényi-2 bounds
+motivating 1D MPS and tree tensor-network cuts without claiming a general graph-contraction
+compiler or trace-distance perturbation bounds.
 -/
 
 @[expose] public section

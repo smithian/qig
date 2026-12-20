@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== 1. Scanning QIG/ and QIG.lean for banned cheat tokens ==="
+echo "=== 1. Scanning QIG/, QIG.lean, Solution.lean, Challenge.lean for banned cheat tokens ==="
 if grep -rnE "(^|[^[:alnum:]_])(skipKernelTC|implemented_by|extern|native_decide|admit|axiom|opaque)([^[:alnum:]_]|$)" \
-  QIG QIG.lean; then
+  QIG QIG.lean Solution.lean Challenge.lean; then
   echo "FAIL: Found forbidden cheat token!"
   exit 1
 fi
-echo "PASS: Zero banned cheat tokens in QIG/ and QIG.lean."
+echo "PASS: Zero banned cheat tokens in QIG/, QIG.lean, Solution.lean, Challenge.lean."
 
-echo "=== 2. Scanning QIG/ and QIG.lean for sorry ==="
+echo "=== 2. Scanning QIG/, QIG.lean, and Solution.lean for sorry ==="
 if grep -rnE "(^|[^[:alnum:]_])sorry([^[:alnum:]_]|$)" \
-  QIG QIG.lean; then
-  echo "FAIL: Found sorry in QIG/ or QIG.lean!"
+  QIG QIG.lean Solution.lean; then
+  echo "FAIL: Found sorry in QIG/, QIG.lean, or Solution.lean!"
   exit 1
 fi
-echo "PASS: Zero sorry occurrences across QIG/ and QIG.lean."
+echo "PASS: Zero sorry occurrences across QIG/, QIG.lean, and Solution.lean."
+echo "NOTE: Challenge.lean intentionally contains Comparator placeholder sorrys (checked separately against Solution via lake comparator)."
 
 if [[ "${1:-}" == "--full-clean" ]]; then
   echo "=== 3. Running full clean Lean 4 build (lake clean && lake build) ==="
@@ -33,14 +34,15 @@ if grep -qiE "warning:" "${build_log}"; then
 fi
 echo "PASS: Cold build succeeded with 0 errors and 0 warnings."
 
-echo "=== 4. Running built-in Lean kernel checker (QIG) ==="
+echo "=== 4. Running built-in Lean kernel checker (QIG & Solution) ==="
 ulimit -n 4096 2>/dev/null || true
 lake env leanchecker QIG
-echo "PASS: leanchecker verified all exported declarations in QIG."
+lake env leanchecker Solution
+echo "PASS: leanchecker verified all exported declarations in QIG and Solution."
 
 echo "=== 5. Running Lean kernel #print axioms audit ==="
 axioms_out="$(lake env lean --stdin <<'EOF'
-import QIG
+import Solution
 
 -- Phase 1: QIG.PartialTrace (18)
 #print axioms QIG.trace_partialTraceRight
@@ -185,6 +187,14 @@ import QIG
 #print axioms QIG.logicalPlusState_coherence_ne_zero
 #print axioms QIG.logicalPlusState_isCodeState
 #print axioms QIG.bitFlipRecovery_corrects_logicalPlus
+
+-- Solution bridge declarations (6)
+#print axioms QIG.choi_kraus_stinespring_equivalence
+#print axioms QIG.peres_horodecki_ppt_and_isotropic_threshold
+#print axioms QIG.schumacher_entanglement_fidelity_and_stability
+#print axioms QIG.parallel_bell_bond_dimension_floor_exact
+#print axioms QIG.knill_laflamme_qec_equivalence
+#print axioms QIG.nonvacuity_qig_challenge_bundle
 EOF
 )"
 echo "${axioms_out}"
@@ -203,7 +213,7 @@ dep_lines = [
     for ln in out.splitlines()
     if "depends on axioms:" in ln or "does not depend on any axioms" in ln
 ]
-expected = 128
+expected = 134
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)
