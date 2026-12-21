@@ -51,7 +51,7 @@ Machine-Checked Phase Transitions Between Isometric AdS Codes\\
 and Non-Isometric EFT Subspaces}
 
 \author{Ian Weston Smith\\
-{\small Independent Researcher\thanks{Editable affiliation placeholder. Formalization repository: \url{https://github.com/smithian/qig} (branch \texttt{feat/v0.4-horizon-duality}, commit \texttt{9ca88f8}).}}}
+{\small Independent Researcher\thanks{Editable affiliation placeholder. Formalization repository: \url{https://github.com/smithian/qig} (branch \texttt{feat/v0.5-cyclic-dynamics}, commit \texttt{b44ce31}).}}}
 
 \date{December 2026}
 
@@ -61,9 +61,9 @@ and Non-Isometric EFT Subspaces}
 \maketitle
 
 \begin{abstract}
-We present a self-contained, machine-checked Lean~4.37.0 (Mathlib-only) formalization of discrete holographic cut geometry, projective wall-stabilizer cocycles, closed double-tree horizons, and finite unitary 2-design non-isometric codes, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026}. All theorems are proved purely within finite-dimensional complex matrix algebra and finite combinatorics, with zero \texttt{sorry}s outside the standalone comparator challenge files, zero \texttt{MeasureTheory} transitive imports in both comparator challenge interfaces (\texttt{0/4580} modules in \lean{ChallengeHorizonDuality}) and in \lean{QIG.Wall.WeylHeisenbergCocycle} (\texttt{0/4556} modules), and kernel verification via both \texttt{lake env leanchecker} and \texttt{lake comparator} restricted strictly to standard axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
+We present a self-contained, machine-checked Lean~4.37.0 (Mathlib-only) formalization of discrete holographic cut geometry, projective wall-stabilizer cocycles, closed double-tree horizons, finite unitary 2-design non-isometric codes, cyclic overlapping-wedge recovery, and looped scrambling dynamics, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026}. All theorems are proved purely within finite-dimensional complex matrix algebra and finite combinatorics, with zero \texttt{sorry}s outside the standalone comparator challenge files, zero \texttt{MeasureTheory} transitive imports in all three comparator challenge interfaces (\texttt{0/4580} modules in \lean{ChallengeHorizonDuality}, \texttt{0/4163} in \lean{ChallengeCyclicDynamics}) as well as in \lean{QIG.Wall.WeylHeisenbergCocycle} (\texttt{0/4556}) and \lean{QIG.Cyclic.OverlappingWedges} (\texttt{0/4587}), and kernel verification via both \texttt{lake env leanchecker} and \texttt{lake comparator} restricted strictly to standard axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
 
-Our seven consolidated flagship theorems establish: (1)~on finite weighted trees, zero-$\delta$ four-point hyperbolicity of the discrete Crofton distance, exact separation duality for both unrooted boundary min-cuts and rooted bulk-to-region min-cuts (explicitly distinguished via a cherry-tree counterexample), and monogamy of mutual information ($I_3 \le 0$) via 1-Lipschitz Boolean contractions; (2)~a sharp capacity-saturation phase transition on bond-weighted trees at bulk dimension $d = D_{\mathrm{cut}}$, contrasting constructive exact isometric recovery ($F_e = 1$) below threshold with the universal Schumacher bottleneck ceiling $F_e \le (D_{\mathrm{cut}}/d)^2$, CPTP attainment, an unconditional Frobenius approximate Knill--Laflamme floor $\varepsilon \ge (d - D_{\mathrm{cut}})/(2\sqrt{d})$, and a concrete $q=2, R=2, m=2, d=4, D_A=4, D_{\mathrm{cut}}=2$ internal-bottleneck witness; (3)~qudit Weyl--Heisenberg wall-cocycle obstruction, projective irrep dimension floor $d \mid N$ ($d \le N$), cross-sector $\Z_d$ anomaly cancellation (with a concrete $d=3$ $(SU(3)_m \times E_6)/\Z_3$ branching witness), and an algebraic rank-1 projector Berry commutator identity; (4)~closed-horizon glued double-trees exhibiting observer-patch bottlenecks and the entropy-cone sign flip $I_3 \le 0 \to I_3 = \ln 2 > 0$ on the three-qubit reduced GHZ state; and (5)~an exact finite 2-design Weingarten decoupling identity $\frac{k(d - D_{\mathrm{wall}})(dk - 1)}{D_{\mathrm{wall}}(d^2 - 1)} < \frac{k^2}{D_{\mathrm{wall}}}$ (witnessed by the 12-element single-qubit Clifford subgroup) coupled to a post-selection-free, leakage-completed CPTP encoding/recovery channel achieving $F_e^{\mathrm{EFT}} > 1 - 2k/\sqrt{D_{\mathrm{wall}}}$ uniformly as $d \to \infty$ despite global breakdown $F_e^{\mathrm{global}} \le (D_{\mathrm{wall}}/d)^2$.
+Our ten consolidated flagship theorems establish: (1)~on finite weighted trees, zero-$\delta$ four-point hyperbolicity of the discrete Crofton distance, exact separation duality for both unrooted boundary min-cuts and rooted bulk-to-region min-cuts (explicitly distinguished via a cherry-tree counterexample), and monogamy of mutual information ($I_3 \le 0$) via 1-Lipschitz Boolean contractions; (2)~a sharp capacity-saturation phase transition on bond-weighted trees at bulk dimension $d = D_{\mathrm{cut}}$, contrasting constructive exact isometric recovery ($F_e = 1$) below threshold with the universal Schumacher bottleneck ceiling $F_e \le (D_{\mathrm{cut}}/d)^2$, CPTP attainment, an unconditional Frobenius approximate Knill--Laflamme floor $\varepsilon \ge (d - D_{\mathrm{cut}})/(2\sqrt{d})$, and a concrete $q=2, R=2, m=2, d=4, D_A=4, D_{\mathrm{cut}}=2$ internal-bottleneck witness; (3)~qudit Weyl--Heisenberg wall-cocycle obstruction, projective irrep dimension floor $d \mid N$ ($d \le N$), cross-sector $\Z_d$ anomaly cancellation (with a concrete $d=3$ $(SU(3)_m \times E_6)/\Z_3$ branching witness), and an algebraic rank-1 projector Berry commutator identity; (4)~closed-horizon glued double-trees exhibiting observer-patch bottlenecks and the entropy-cone sign flip $I_3 \le 0 \to I_3 = \ln 2 > 0$ on the three-qubit reduced GHZ state; (5)~an exact finite 2-design Weingarten decoupling identity $\frac{k(d - D_{\mathrm{wall}})(dk - 1)}{D_{\mathrm{wall}}(d^2 - 1)} < \frac{k^2}{D_{\mathrm{wall}}}$ (witnessed by the 12-element single-qubit Clifford subgroup) coupled to a post-selection-free, leakage-completed CPTP encoding/recovery channel achieving $F_e^{\mathrm{EFT}} > 1 - 2k/\sqrt{D_{\mathrm{wall}}}$ uniformly as $d \to \infty$ despite global breakdown $F_e^{\mathrm{global}} \le (D_{\mathrm{wall}}/d)^2$; (6)~a max-flow-free \lean{bulkToRegionMinCut} bottleneck on arbitrary finite (possibly cyclic) weighted graphs paired with the concrete cyclic $[[5,1,3]]$ Laflamme perfect code~\cite{Laflamme1996} achieving simultaneous exact recovery ($F_e = 1$) on all five overlapping 3-qubit wedges and exact constant decoupling on every 2-qubit overlap; and (7)~depth-$T$ exponential Frobenius contraction of looped 2-fold moment transfer operators (witnessed by a lazy 1-qubit Clifford ensemble with exact gap $\lambda_2 = 1/2$), a permanent \texttt{RankGuard} dissipative collapse ceiling across all depths $T \ge 1$, and simultaneous zero-post-selection CPTP EFT survival across $M$ observer subspaces under one single deterministic depth-$T$ wall circuit on a closed \lean{GluedBondTree} horizon.
 
 Throughout, we strictly separate machine-checked finite-dimensional theorems from informal cosmological motivation inspired by top-down walled M-theory de~Sitter constructions~\cite{DeLucaSilversteinTorroba2026} and non-isometric horizon holography~\cite{AkersEngelhardtHarlowPeningtonVardhan2022}.
 \end{abstract}
@@ -83,14 +83,15 @@ This paper pursues the \emph{bottom-up} quantum-information counterpart inside t
   \item \textbf{The exact tree capacity-saturation phase transition} (\S\ref{sec:capacity}): bottom-up dynamic-programming calibration of bond-weighted rooted trees, constructive exact isometric recovery below the cut threshold, and a sharp universal CPTP entanglement-fidelity ceiling together with an unconditional Frobenius approximate quantum error correction (AQEC) floor above threshold.
   \item \textbf{Projective wall cocycles and closed-horizon entropy-cone breakage} (\S\ref{sec:wall-closed}): single-sector obstructions and cross-sector $\Z_d$ central-phase cancellation modeled on the $(SU(3)_m \times E_6)/\Z_3$ branching structure of~\cite{DeLucaSilversteinTorroba2026}, an algebraic rank-1 projector commutator identity requiring zero measure theory, glued boundaryless double-trees, and the $I_3 \le 0 \to I_3 > 0$ sign flip under bulk horizon saturation.
   \item \textbf{Post-selection-free non-isometric horizon duality} (\S\ref{sec:noniso}): finite unitary 2-design Weingarten decoupling, explicit CPTP leakage completion avoiding post-selection loopholes, and simultaneous global cut breakdown versus uniform-in-$d$ low-energy EFT survival.
+  \item \textbf{Cyclic overlapping wedges and looped scrambling dynamics} (\S\ref{sec:cyclic}--\S\ref{sec:looped}): max-flow-free cut-certificate bottlenecks on arbitrary finite cyclic graphs, the concrete cyclic $[[5,1,3]]$ code with simultaneous 3-wedge recovery and 2-wedge decoupling, exponential depth-$T$ contraction of looped 2-fold moment transfer operators (contrasted with permanent rank-collapse ceilings), and simultaneous multi-observer EFT survival under a single deterministic circuit.
 \end{enumerate}
 
 \paragraph{Epistemic discipline and non-claims.}
-Every formal theorem below (\textbf{Theorems~\ref{thm:crofton}--\ref{thm:duality}}) states literally what is proved in Lean~4.37.0, with exact hypotheses and matching Lean identifiers. Physical interpretations---AdS kinematic space, reflection walls, de~Sitter static-patch doubling, and black-hole or cosmological horizons---are confined to shaded \emph{Physical Motivation} notes and prose remarks. In particular, our formalization does \emph{not} prove:
+Every formal theorem below (\textbf{Theorems~\ref{thm:crofton}--\ref{thm:multi}}) states literally what is proved in Lean~4.37.0, with exact hypotheses and matching Lean identifiers. Physical interpretations---AdS kinematic space, reflection walls, de~Sitter static-patch doubling, and black-hole or cosmological horizons---are confined to shaded \emph{Physical Motivation} notes and prose remarks. In particular, our formalization does \emph{not} prove:
 \begin{itemize}[leftmargin=1.6em]
   \item continuum 11D/4D supergravity, de~Sitter spacetime geometry, or $E_8$ differential-geometric Chern--Simons integrals (cf.~\cite{DeLucaSilversteinTorroba2026});
-  \item general cyclic hyperbolic graph tilings or arbitrary-graph Menger max-flow/min-cut duality (our graph theorems are proved for finite trees and glued double-trees);
-  \item continuous Haar integration over $U(d)$ (we use finite weighted ensembles \lean{UnitaryTwoDesign d} with zero \texttt{MeasureTheory} in the challenge interface);
+  \item general finite max-flow/min-cut (Menger) duality or infinite planar hyperbolic graph tilings ($\{5,4\}$/$\{4,5\}$ HaPPY codes): our cyclic bottleneck theorem takes explicit cut factorizations as hypotheses, and our overlapping-wedge code is the finite $5$-qubit building block;
+  \item continuous Haar integration over $U(d)$ or explicit higher-dimensional spectral-gap proofs beyond $d=2$ (\lean{lazyCliffordStep}): we use finite weighted ensembles \lean{UnitaryTwoDesign d} and \lean{UnitaryStepEnsemble d} with zero \texttt{MeasureTheory} in all three challenge interfaces;
   \item Bures-distance or diamond-norm minimax approximate QEC duality~\cite{BenyOreshkov2010} (our approximate QEC bounds use Frobenius-norm Kraus perturbations and Schumacher entanglement fidelity~\cite{Schumacher1996,KnillLaflamme1997}).
 \end{itemize}
 
@@ -204,7 +205,7 @@ Summing first over $a$ (using $\sum_a K_a^\dagger K_a = I_d$) and then over $k$ 
   = \left(\frac{D}{d}\right)^2.
   \label{eq:bottleneck}
 \end{equation}
-This bound (\lean{entanglementFidelity\_bottleneck\_le}) is sharply attained for every $1 \le D \le d$ (\lean{entanglementFidelity\_bottleneck\_sharp}) by the canonical isometric truncation $C =$ \lean{truncCodeIsometry d D}, taking $\Phi =$ \lean{decodeChannel hD C} (which applies $C^\dagger$ plus $d$ orthogonal leakage-reset Kraus operators) and $\Psi =$ \lean{encodeChannel C} (applying $C$). Every leakage branch has trace zero by $(I_d - C C^\dagger)C = 0$, while the coherent branch contributes $\frac{1}{d^2}|\Tr(C^\dagger C)|^2 = \frac{D^2}{d^2}$.
+This bound (\lean{entanglementFidelity\_bottleneck\_le}) is sharply attained for every $1 \le D \le d$, as proved in \lean{entanglementFidelity\_bottleneck\_sharp}, by the canonical isometric truncation $C =$ \lean{truncCodeIsometry d D}, taking $\Phi =$ \lean{decodeChannel hD C} (which applies $C^\dagger$ plus $d$ orthogonal leakage-reset Kraus operators) and $\Psi =$ \lean{encodeChannel C} (applying $C$). Every leakage branch has trace zero by $(I_d - C C^\dagger)C = 0$, while the coherent branch contributes $\frac{1}{d^2}|\Tr(C^\dagger C)|^2 = \frac{D^2}{d^2}$.
 
 Crucially, in Theorem~\ref{thm:phase-transition} below, cut factorization through $\C^{D_{\mathrm{cut}}}$ is \emph{not} assumed externally: the lemma \lean{treeChannelNet\_erasure\_factorsThrough\_rootCutDim} derives it by structural induction on \lean{BondTree} from the tree geometry itself.
 
@@ -505,16 +506,169 @@ For fixed horizon capacity $D_{\mathrm{wall}}$, growing the microscopic bulk dim
 \end{motivation}
 
 % ============================================================================
+\section{Cyclic Overlapping Wedges and Multi-Observer Complementarity}
+\label{sec:cyclic}
+
+The open-tree formalization in \S\S\ref{sec:crofton}--\ref{sec:capacity} exploits acyclicity and unique paths to derive exact edge-cut duality and bottom-up dynamic-programming calibration. The first module of \texttt{v0.5.0} (\lean{QIG/Cyclic/OverlappingWedges.lean}, 694~LOC, \textbf{0} \texttt{MeasureTheory} transitive imports out of 4{,}587 modules) extends the bottleneck ceiling beyond trees without assuming Menger's theorem or Ford--Fulkerson max-flow, and realizes simultaneous multi-observer recovery on a concrete cyclic quantum error-correcting code.
+
+\subsection{Max-Flow-Free Cut-Certificate Bottleneck on Arbitrary Graphs}
+
+Let $W = (G, L, w)$ be any finite (possibly cyclic) \lean{WeightedBoundaryGraph V}, and let $\mathrm{bondDim} : \mathrm{Sym}^2(V) \to \N$ satisfy $\mathrm{bondDim}(e) \ge 2$ and $w(e) = \log_2 \mathrm{bondDim}(e)$ for every $e \in E$. For any vertex subset $U \subseteq V$, define the multiplicative cut capacity (\lean{cutBondCapacity})
+\[
+  C_W(U) := \prod_{e \in \partial U} \mathrm{bondDim}(e),
+  \qquad\text{so that}\qquad
+  \log_2 C_W(U) = \mu_W(\partial U).
+\]
+If a bulk-to-region CPTP channel $\Phi : M_d(\C) \to M_{D_A}(\C)$ satisfies \lean{FactorsThroughCut} $C_W(U)$ for \emph{every} separating vertex cut $U$ with $r \notin U$ and $A \subseteq U$, evaluating at a minimizing cut $U_\star$ attaining $S^{\mathrm{bulk}}_W(r, A)$ and applying the elementary bottleneck bound~\eqref{eq:bottleneck} immediately gives (\lean{cyclic\_minCut\_bottleneck})
+\begin{equation}
+  F_e(R \circ \Phi) \le \left(\frac{C_W(U_\star)}{d}\right)^2
+  = 2^{\,2\bigl(S^{\mathrm{bulk}}_W(r, A) - \log_2 d\bigr)}.
+  \label{eq:cyclic-bottleneck}
+\end{equation}
+To witness non-acyclicity concretely, we define the 5-cycle graph \lean{cycle5Graph} on $\Z_5$ and prove $\neg\,\text{\lean{cycle5Graph.IsTree}}$ by exhibiting two distinct simple paths between vertices $0$ and $4$ of lengths $4$ and $1$.
+
+\subsection{The Cyclic [[5,1,3]] Perfect Code and Overlapping Wedges}
+
+To exhibit genuine overlapping-wedge quantum error correction on a cyclic geometry---modeling the fundamental five-qubit building block of holographic pentagon codes~\cite{PastawskiYoshidaHarlowPreskill2015,Harlow2017}---we construct the explicit Laflamme $[[5,1,3]]$ code isometry $C = \text{\lean{pentagonCode513}} : \text{\lean{CodeIsometry 32 2}}$~\cite{Laflamme1996} on $(\C^2)^{\otimes 5} \cong \C^{32}$. Its logical $|0_L\rangle$ codeword is the uniform superposition $\frac{1}{4}\sum_{x=0}^{31} s(x)\,|x\rangle$ over the 16 signed computational-basis states tabulated in \lean{pentagonSign}, with $|1_L\rangle = X^{\otimes 5}|0_L\rangle$. Every integer orthogonality and completeness identity is discharged in Lean's kernel via \lean{decide} (zero \texttt{native\_decide}).
+
+Crucially, \lean{pentagonSign} is strictly invariant under cyclic 5-bit left rotation (\lean{rot5Left}). For each cyclic offset $j \in \Z_5$, define the exact trace-preserving Kraus channels:
+\begin{itemize}[leftmargin=1.6em]
+  \item \lean{fiveQubitKeep3Channel j} $: M_{32}(\C) \to M_8(\C)$ (4 Kraus operators): keeps the 3-qubit wedge $W_j = \{j, j+1, j+2 \bmod 5\}$ and traces out $\{j+3, j+4 \bmod 5\}$;
+  \item \lean{fiveQubitKeep2Channel j} $: M_{32}(\C) \to M_4(\C)$ (8 Kraus operators): keeps the 2-qubit overlap $W_j \cap W_{j+1} = \{j, j+1 \bmod 5\}$ and traces out the remaining 3 qubits.
+\end{itemize}
+Because cyclic rotation intertwines these channels with the code, checking the canonical $j=0$ wedge suffices to prove both properties for all $j \in \Z_5$: on every 3-qubit wedge, the four operators $U_e = 2 K_e W \in M_{8\times 2}(\C)$ are mutually orthogonal isometries with $\sum_{e=0}^3 U_e U_e^\dagger = I_8$, giving an exact 4-Kraus recovery with zero catch-all projector and $F_e = 1$; on every 2-qubit overlap, the complementary channel collapses every operator $\rho \in M_2(\C)$ to the maximally mixed state $\frac{\Tr\rho}{4} I_4$.
+
+\begin{theorem}[Cyclic Graph Bottleneck and {$[[5,1,3]]$} Overlapping Wedges; \lean{QIG.cyclic\_graph\_bottleneck\_and\_pentagon\_overlapping\_wedges}]
+\label{thm:cyclic}
+All three statements hold:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Arbitrary cyclic graph min-cut ceiling.} For every finite \lean{WeightedBoundaryGraph V}, edge bond dimensions $\mathrm{bondDim}(e) \ge 2$ with $w(e) = \log_2\mathrm{bondDim}(e)$ on $E$, $r \notin A$, $d > 0$, and Kraus channels $\Phi : M_d(\C) \to M_{D_A}(\C)$ and $R : M_{D_A}(\C) \to M_d(\C)$ such that $\Phi$ satisfies \lean{FactorsThroughCut} $C_W(U)$ for every $U$ with $r \notin U$ and $A \subseteq U$, equation~\eqref{eq:cyclic-bottleneck} holds.
+  \item \textbf{Non-tree witness.} $\neg\,\text{\lean{cycle5Graph.IsTree}}$.
+  \item \textbf{Simultaneous 3-wedge recovery and 2-wedge decoupling.} There exists $C : \text{\lean{CodeIsometry 32 2}}$ such that for every $j \in \mathrm{Fin}\ 5$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+    \item there exist $s \in \N$ and a recovery channel $R : M_8(\C) \to M_2(\C)$ with
+    \[
+      F_e\bigl(R \circ \text{\lean{fiveQubitKeep3Channel j}} \circ \text{\lean{encodeChannel C}}\bigr) = 1;
+    \]
+    \item for every $\rho \in M_2(\C)$,
+    \[
+      \text{\lean{fiveQubitKeep2Channel j}}\bigl(\text{\lean{encodeChannel C}}(\rho)\bigr) = \frac{\Tr\rho}{4}\, I_4.
+    \]
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{motivation}[Overlapping Observer Wedges]
+In holographic error correction~\cite{AlmheiriDongHarlow2015,Harlow2017}, the same bulk qubit can be reconstructed independently from multiple overlapping boundary regions while remaining completely invisible in their pairwise intersection. Theorem~\ref{thm:cyclic} exhibits this exact complementarity concretely across all five cyclic 3-qubit wedges of the $[[5,1,3]]$ code and extends the bottleneck ceiling~\eqref{eq:bottleneck} to cyclic networks whenever cut factorizations are supplied.
+\end{motivation}
+
+% ============================================================================
+\section{Looped Wall Scrambling Dynamics and Multi-Observer EFT Survival}
+\label{sec:looped}
+
+Section~\ref{sec:noniso} assumed a static exact unitary 2-design $D$. In \lean{QIG/Dynamics/LoopedScrambling.lean} (1{,}146~LOC), we replace this static hypothesis with a \emph{looped discrete-time unitary step ensemble} motivated by fast scrambling and circuit-depth growth~\cite{HaydenPreskill2007,SekinoSusskind2008,BrownSusskind2018}, obtaining exponential convergence of second moments to the Weingarten twirl and simultaneous EFT survival across multiple observer subspaces.
+
+\subsection{Moment Transfer Operator and Depth-\texorpdfstring{\textit{T}}{T} Exponential Contraction}
+
+A \lean{UnitaryStepEnsemble d} $\nu = \{(w_j, U_j)\}_{j=0}^{m-1}$ is a finite probability distribution ($w_j \ge 0$, $\sum_j w_j = 1$) over unitaries $U_j^\dagger U_j = I_d$. Denote the exact Weingarten projection onto $\mathrm{span}\{I_{d^2}, \mathbb{S}_d\}$ on the RHS of~\eqref{eq:twirl} by $\mathcal{P}_{\mathrm{Haar},2}$ (\lean{haarTwirl2 d}), and define the single-step 2-fold moment transfer operator
+\[
+  \mathcal{M}_{2,\nu}(X) := \sum_{j=0}^{m-1} w_j\,(U_j \otimes U_j)\,X\,(U_j \otimes U_j)^\dagger
+  \qquad (\text{\lean{momentTransfer2}}).
+\]
+For loop depth $T \in \N$, each circuit word $\gamma : \mathrm{Fin}\ T \to \mathrm{Fin}\ m$ carries path weight $w(\gamma) := \prod_{t=0}^{T-1} w_{\gamma_t}$ (\lean{pathWeight}) and composed unitary $U_\gamma := U_{\gamma_0}\cdots U_{\gamma_{T-1}}$ (\lean{pathUnitary}). By induction via \lean{Fin.consEquiv}, the depth-$T$ ensemble average equals the $T$-fold iterate $\mathcal{M}_{2,\nu}^T$ (\lean{loop\_transfer\_eq\_iterate}).
+
+Because $\mathcal{P}_{\mathrm{Haar},2}$ is a Hilbert--Schmidt orthogonal idempotent fixed on both sides by $\mathcal{M}_{2,\nu}$ ($\mathcal{M}_{2,\nu}\circ \mathcal{P}_{\mathrm{Haar},2} = \mathcal{P}_{\mathrm{Haar},2} = \mathcal{P}_{\mathrm{Haar},2}\circ \mathcal{M}_{2,\nu}$), assuming the second-moment Frobenius spectral gap (\lean{HasSecondMomentGap})
+\[
+  0 \le \lambda_2 < 1, \qquad
+  \norm{\mathcal{M}_{2,\nu}\bigl(X - \mathcal{P}_{\mathrm{Haar},2}(X)\bigr)}_F
+  \le \lambda_2 \norm{X - \mathcal{P}_{\mathrm{Haar},2}(X)}_F
+\]
+yields exponential convergence for all $T \in \N$ and all $X \in M_{d^2}(\C)$:
+\begin{equation}
+  \norm{\mathcal{M}_{2,\nu}^T(X) - \mathcal{P}_{\mathrm{Haar},2}(X)}_F
+  \le \lambda_2^T \norm{X - \mathcal{P}_{\mathrm{Haar},2}(X)}_F.
+  \label{eq:loop-contract}
+\end{equation}
+A concrete gapped witness on $d = 2$ is constructed as \lean{lazyCliffordStep}: the 13-element ensemble $(1 - \alpha)\,\mathrm{id} + \alpha\,\text{\lean{clifford1TwoDesign}}$ ($0 < \alpha \le 1$) has exact gap $\lambda_2 = 1 - \alpha$; instantiating $\alpha = 1/2$ yields $0 < \lambda_2 = 1/2 < 1$.
+
+\subsection{Closed-Form Distortion Prefactor and Looped \texttt{RankGuard} Collapse Contrast}
+
+Let $P_D \in M_{D_{\mathrm{wall}}\times d}(\C)$ ($P_D P_D^\dagger = I_{D_{\mathrm{wall}}}$), $W : \text{\lean{CodeIsometry d k}}$, $P = P_D^\dagger P_D$, $Q = W W^\dagger$, and $V_\gamma := \sqrt{d/D_{\mathrm{wall}}}\, P_D U_\gamma$. Decomposing the two moment errors as
+\[
+  \Delta_1 := \mathcal{M}_{2,\nu}^T(Q \otimes I_d) - \mathcal{P}_{\mathrm{Haar},2}(Q \otimes I_d),
+  \qquad
+  \Delta := \mathcal{M}_{2,\nu}^T(Q \otimes Q) - \mathcal{P}_{\mathrm{Haar},2}(Q \otimes Q),
+\]
+using Pythagoras $\norm{Y - \mathcal{P}_{\mathrm{Haar},2}(Y)}_F \le \norm{Y}_F$, and applying trace Cauchy--Schwarz $|\Tr(AB)| \le \norm{A}_F \norm{B}_F$ gives the exact closed-form distortion bound (\lean{looped\_subspace\_distortion\_le}):
+\begin{equation}
+  \sum_{\gamma} w(\gamma)\norm{(V_\gamma W)^\dagger(V_\gamma W) - I_k}_F^2
+  \le \frac{k\,(d - D_{\mathrm{wall}})\,(dk - 1)}{D_{\mathrm{wall}}\,(d^2 - 1)}
+  + C(d, D_{\mathrm{wall}}, k)\,\lambda_2^T,
+  \label{eq:loop-distortion}
+\end{equation}
+where the prefactor (\lean{scramblingPrefactor}) is
+\[
+  C(d, D_{\mathrm{wall}}, k)
+  := \frac{d^2 k}{D_{\mathrm{wall}}} + 2d\sqrt{\frac{k}{D_{\mathrm{wall}}}}.
+\]
+To contrast unitary scrambling against rank-collapsing dissipative loops, define the $T$-fold channel iteration $\Phi_{\mathrm{step}}^{\circ T}$ (\lean{KrausChannel.iterateComp}). Whenever a single step factors through a collapsed intermediate rank $0 < r_{\mathrm{collapse}} < k$, the bottleneck inequality~\eqref{eq:bottleneck} permanently traps recovery fidelity below $1$ at every loop depth $T + 1 \ge 1$.
+
+\begin{theorem}[Looped Scrambling Contraction and \texttt{RankGuard} Collapse Ceiling; \lean{QIG.looped\_scrambling\_contraction\_and\_rankguard\_collapse}]
+\label{thm:looped}
+Let $d \ge 2$, $D_{\mathrm{wall}} > 0$, $k > 0$, $\nu : \text{\lean{UnitaryStepEnsemble d}}$ with \lean{HasSecondMomentGap} $\nu\ \lambda_2$, $P_D \in M_{D_{\mathrm{wall}}\times d}(\C)$ with $P_D P_D^\dagger = I_{D_{\mathrm{wall}}}$, $W : \text{\lean{CodeIsometry d k}}$, and $T \in \N$. Then:
+\begin{enumerate}[leftmargin=1.8em]
+  \item For every $X \in M_{d^2}(\C)$, equation~\eqref{eq:loop-contract} holds.
+  \item There exist $\nu_2 : \text{\lean{UnitaryStepEnsemble 2}}$ and $\mathrm{gap} \in (0,1)$ with \lean{HasSecondMomentGap} $\nu_2\ \mathrm{gap}$.
+  \item The depth-$T$ expected isometric distortion obeys~\eqref{eq:loop-distortion}.
+  \item For every $0 < r_{\mathrm{collapse}} < k$, every $\Phi_{\mathrm{step}} : \text{\lean{KrausChannel (Fin k) (Fin k) r}}$ factoring through $r_{\mathrm{collapse}}$ (\lean{FactorsThroughCut}), and every recovery channel $R$,
+  \[
+    F_e\bigl(R \circ \Phi_{\mathrm{step}}^{\circ (T+1)}\bigr)
+    \le \left(\frac{r_{\mathrm{collapse}}}{k}\right)^2 < 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Simultaneous Multi-Observer EFT Survival on Closed Horizons}
+
+Summing~\eqref{eq:loop-distortion} over a family of $M \ge 1$ observer subspaces $W_0, \dots, W_{M-1} : \text{\lean{CodeIsometry d k}}$ and applying finite pigeonhole yields a \emph{single} deterministic circuit word $\gamma_\star$ protecting all $M$ subspaces simultaneously via the leakage-completed CPTP construction of \S\ref{sec:noniso}.
+
+\begin{theorem}[Simultaneous Multi-Observer Looped Horizon Duality; \lean{QIG.looped\_horizon\_multi\_observer\_eft\_duality}]
+\label{thm:multi}
+Let $G$ be a \lean{GluedBondTree}, $A, B \subseteq \N$, and let $d \ge 2$, $D_{\mathrm{wall}} := G.\mathrm{wallDim} < d$, $k \ge 1$, $M \ge 1$, and $\mathrm{net}_S : \text{\lean{TreeChannelNet G.south d}}$. Let $\Phi_{\mathrm{wall,in}}$, $\Phi_{\mathrm{wall,out}}$, and $R_N$ be trace-preserving Kraus channels connecting $G.\mathrm{south.rootRegionDim}(A) \to D_{\mathrm{wall}} \to G.\mathrm{north.rootCutDim}(B) \to d$. Let $\nu : \text{\lean{UnitaryStepEnsemble d}}$ satisfy \lean{HasSecondMomentGap} $\nu\ \lambda_2$, $P_D P_D^\dagger = I_{D_{\mathrm{wall}}}$, $W : \mathrm{Fin}\ M \to \text{\lean{CodeIsometry d k}}$, $T \in \N$, and $0 < \delta \le 1$ satisfy the union-bound threshold
+\[
+  M \cdot \left(
+    \frac{k\,(d - D_{\mathrm{wall}})\,(dk - 1)}{D_{\mathrm{wall}}\,(d^2 - 1)}
+    + C(d, D_{\mathrm{wall}}, k)\,\lambda_2^T
+  \right) < \delta^2.
+\]
+Then simultaneously:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Global cut-capacity breakdown.} $F_e\bigl(R_N \circ \Phi_{\mathrm{wall,out}} \circ \Phi_{\mathrm{wall,in}} \circ \mathcal{E}_A^{\mathrm{net}_S}\bigr) \le (D_{\mathrm{wall}}/d)^2 < 1$.
+  \item \textbf{Global non-isometricity.} Every $V \in M_{D_{\mathrm{wall}}\times d}(\C)$ has a nonzero vector $v \in \C^d$ with $Vv = 0$.
+  \item \textbf{Single-circuit multi-observer CPTP EFT survival.} There exists a deterministic length-$T$ circuit word $\gamma_\star : \mathrm{Fin}\ T \to \mathrm{Fin}\ \nu.m$ with $w(\gamma_\star) > 0$ such that for \emph{every} $a \in \mathrm{Fin}\ M$, there exist trace-preserving leakage-completed channels
+  \begin{align*}
+    \Phi_{\mathrm{EFT}} &: \text{\lean{KrausChannel (Fin k) (Fin D\_wall $\oplus$ Fin k) 2}}, \\
+    R_{\mathrm{EFT}} &: \text{\lean{KrausChannel (Fin D\_wall $\oplus$ Fin k) (Fin k) ((D\_wall + 1) + k)}}
+  \end{align*}
+  with $A_a := \sqrt{d/D_{\mathrm{wall}}}\, P_D U_{\gamma_\star} W_a$ obeying $\norm{A_a^\dagger A_a - I_k}_F < \delta$, $(1 - \delta)/(1 + \delta) \le F_e(R_{\mathrm{EFT}} \circ \Phi_{\mathrm{EFT}})$, and $1 - 2\delta < F_e(R_{\mathrm{EFT}} \circ \Phi_{\mathrm{EFT}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{motivation}[Scrambling-Time Survival vs.\ Rank Collapse]
+Because the spectral-gap term $C(d, D_{\mathrm{wall}}, k)\,\lambda_2^T$ decays exponentially with loop depth $T$ while the union-bound factor $M$ enters only linearly, a single deterministic circuit of depth $T = O(\log(M d / \delta) / \log(1/\lambda_2))$ protects exponentially many local EFT patches simultaneously (provided $k^2 \ll D_{\mathrm{wall}}$), even though the global horizon map destroys bulk injectivity. By contrast, any non-unitary rank-collapsing step traps fidelity permanently below $(r_{\mathrm{collapse}}/k)^2$ regardless of depth.
+\end{motivation}
+
+% ============================================================================
 \section{Formal Verification Architecture and Open Problems}
 \label{sec:audit}
 
 \subsection{Artifact, Axiom, and Comparator Audit}
 
-Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f522ad\allowbreak 061b4a3c\allowbreak 78ead48c\allowbreak dd63c94c\allowbreak 2e6c3ac3}. Both the \texttt{v0.3} Crofton--AQEC suite and the \texttt{v0.4} Horizon Duality suite are verified by standalone Mathlib-only challenge files containing zero \texttt{sorry}s in definitions/structures, zero banned cheat tokens (\texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, \texttt{skipKernelTC}, \texttt{opaque}, \texttt{admit}), and strict axiom restriction to \lean{[propext, Classical.choice, Quot.sound]}.
+Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f522ad\allowbreak 061b4a3c\allowbreak 78ead48c\allowbreak dd63c94c\allowbreak 2e6c3ac3}. All three suites (\texttt{v0.3} Crofton--AQEC, \texttt{v0.4} Horizon Duality, and \texttt{v0.5} Cyclic Dynamics) are verified by standalone Mathlib-only challenge files containing zero \texttt{sorry}s in definitions/structures, zero banned cheat tokens (\texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, \texttt{skipKernelTC}, \texttt{opaque}, \texttt{admit}), and strict axiom restriction to \lean{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering
-\caption{Mapping of Theorems~\ref{thm:crofton}--\ref{thm:duality} to verified Lean~4.37.0 declarations and modules.}
+\caption{Mapping of Theorems~\ref{thm:crofton}--\ref{thm:multi} to verified Lean~4.37.0 declarations and modules.}
 \label{tab:theorems}
 \footnotesize
 \renewcommand{\arraystretch}{1.22}
@@ -529,11 +683,14 @@ Thm. & Lean Identifier (\texttt{QIG.*}) & Source Module (LOC) & Comparator Confi
 5 & \lean{closed\_horizon\_bottleneck\_and\_entropy\_cone\_flip} & \lean{ClosedHorizonGraph} (289) & \lean{comparator\_horizon\_duality} \\
 6 & \lean{twoDesign\_subspace\_decoupling\_and\_clifford\_witness} & \lean{NonIsometricSubspaceQEC} (1{,}021) & \lean{comparator\_horizon\_duality} \\
 7 & \lean{horizon\_global\_vs\_eft\_duality} & \lean{NonIsometricSubspaceQEC} (1{,}021) & \lean{comparator\_horizon\_duality} \\
+8 & \lean{cyclic\_graph\_bottleneck\_and\_pentagon\_overlapping\_wedges} & \lean{OverlappingWedges} (694) & \lean{comparator\_cyclic\_dynamics} \\
+9 & \lean{looped\_scrambling\_contraction\_and\_rankguard\_collapse} & \lean{LoopedScrambling} (1{,}146) & \lean{comparator\_cyclic\_dynamics} \\
+10 & \lean{looped\_horizon\_multi\_observer\_eft\_duality} & \lean{LoopedScrambling} (1{,}146) & \lean{comparator\_cyclic\_dynamics} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:comparison} compares our verified \texttt{v0.3}/\texttt{v0.4} suite directly against the audited top-down Lean~4.35.0 formalization \texttt{gbdl/ds-frontier}~\cite{DeLucaSilversteinTorroba2026}. Note that in \lean{ChallengeHorizonDuality.lean} (531~lines), only five pure plumbing lemmas (\lean{regionDimWithList\_eq\_listProd}, \lean{regionDimWith\_node}, \lean{kronFin\_conjTranspose}, \lean{kronFin\_mul}, \lean{kronFin\_one}) precede the four flagship \texttt{sorry} statements; substantive proofs such as \lean{clifford1TwoDesign} and \lean{ghz3Reduced} remain strictly inside \lean{QIG/} via existential quantification in Theorems~\ref{thm:closed} and~\ref{thm:twodesign}.
+Table~\ref{tab:comparison} compares our verified \texttt{v0.3}--\texttt{v0.5} suite directly against the audited top-down Lean~4.35.0 formalization \texttt{gbdl/ds-frontier}~\cite{DeLucaSilversteinTorroba2026}. In \lean{ChallengeHorizonDuality.lean} (531~lines), only five pure plumbing lemmas precede the four flagship \texttt{sorry} statements; in \lean{ChallengeCyclicDynamics.lean} (631~lines), ten pure well-typedness and plumbing lemmas (\lean{cycle5\_irrefl}, \lean{fiveQubitBit\_inj}, \lean{pack2Bits\_inj}, \lean{shift5\_cover}, \lean{pack3Bits\_inj}, \lean{fiveQubit\_eq\_of\_shift5\_bits}, \lean{regionDimWithList\_eq\_listProd}, \lean{kronFin\_conjTranspose}, \lean{kronFin\_mul}, \lean{kronFin\_one}) precede the three flagship \texttt{sorry} statements, while substantive witnesses (\lean{clifford1TwoDesign}, \lean{ghz3Reduced}, \lean{pentagonCode513}, \lean{lazyCliffordStep}) remain strictly inside \lean{QIG/} via existential quantification.
 
 \begin{table}[ht]
 \centering
@@ -541,23 +698,23 @@ Table~\ref{tab:comparison} compares our verified \texttt{v0.3}/\texttt{v0.4} sui
 \label{tab:comparison}
 \footnotesize
 \renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
 \toprule
-Dimension & \texttt{gbdl/ds-frontier} (\texttt{17e778f}) & \texttt{smithian/qig} (\texttt{feat/v0.4-horizon-duality}, \texttt{9ca88f8}) \\
+Dimension & \texttt{gbdl/ds-frontier} (\texttt{17e778f}) & \texttt{smithian/qig} (\texttt{feat/v0.5-cyclic-dynamics}, \texttt{b44ce31}) \\
 \midrule
 Lean toolchain & \texttt{v4.35.0} & \texttt{v4.37.0} \\
 \texttt{module} adoption & 139 / 143 \texttt{.lean} files & 100\% of \texttt{.lean} files \\
-Suite LOC & 15{,}541 total (143 files) & 8{,}573 across \texttt{v0.3}/\texttt{v0.4} + Challenge/Solution files (plus \texttt{v0.2.1} core) \\
-\texttt{MeasureTheory} imports & 5 direct imports, 17 \texttt{open MeasureTheory} lines (for $\mathrm{CS} = -1/3$ integrals) & 0 transitive imports in \lean{ChallengeCroftonAQEC}, \lean{ChallengeHorizonDuality} (0/4{,}580), and \lean{WeylHeisenbergCocycle} (0/4{,}556) \\
-Comparator status & --- (13 \texttt{\#print axioms} reports) & \lean{crofton\_aqec}: \texttt{accepted} (1:12.13, 795-line Challenge); \lean{horizon\_duality}: \texttt{accepted} (2:05.61, 531-line Challenge) \\
-Kernel replay & Standard Lean build & \texttt{leanchecker} 4/4 PASS on \texttt{v0.4} modules (\lean{WeylHeisenbergCocycle} 1m41s, \lean{ClosedHorizonGraph} 45s, \lean{NonIsometricSubspaceQEC} 55s, \lean{SolutionHorizonDuality} 29s) \\
+Suite LOC & 15{,}541 total (143 files) & 11{,}054 across \texttt{v0.3}--\texttt{v0.5} + Challenge/Solution files (plus \texttt{v0.2.1} core) \\
+\texttt{MeasureTheory} imports & 5 direct imports, 17 \texttt{open MeasureTheory} lines (for $\mathrm{CS} = -1/3$ integrals) & 0 transitive imports in \lean{ChallengeCroftonAQEC}, \lean{ChallengeHorizonDuality} (0/4{,}580), \lean{ChallengeCyclicDynamics} (0/4{,}163), \lean{WeylHeisenbergCocycle} (0/4{,}556), and \lean{OverlappingWedges} (0/4{,}587) \\
+Comparator status & --- (13 \texttt{\#print axioms} reports) & \lean{crofton\_aqec}: \texttt{accepted} (1:12.13, 795-line Challenge); \lean{horizon\_duality}: \texttt{accepted} (2:05.61, 531-line Challenge); \lean{cyclic\_dynamics}: \texttt{accepted} (1:08.47, 631-line Challenge; 0 diffs / 164 constants incl.\ \texttt{.olean.private}) \\
+Kernel replay & Standard Lean build & \texttt{leanchecker} PASS on \texttt{v0.4} (4/4) and \texttt{v0.5} (\lean{OverlappingWedges} 19.8s, \lean{LoopedScrambling} 15.9s, \lean{SolutionCyclicDynamics} 15.2s) \\
 Uninterpreted physical hypotheses & \lean{compatible\_wall} retains \lean{product}, \lean{whitney}, and \lean{torusFormula}; \texttt{Sector.md} checks $E_8$ embedding outside Lean & None in Lean types; all hypotheses are pure finite-dimensional linear algebra, combinatorics, or CPTP channel axioms \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \paragraph{Reproducing the verification gates.}
-From the repository root on commit \texttt{9ca88f8}:
+From the repository root on commit \texttt{b44ce31}:
 {\small\begin{verbatim}
 lake build QIG ChallengeCroftonAQEC SolutionCroftonAQEC
 lake comparator --inadvisably-no-sandbox \
@@ -565,15 +722,19 @@ lake comparator --inadvisably-no-sandbox \
 lake build QIG ChallengeHorizonDuality SolutionHorizonDuality
 lake comparator --inadvisably-no-sandbox \
   --config comparator_horizon_duality.json --json
+lake build QIG ChallengeCyclicDynamics SolutionCyclicDynamics
+lake comparator --inadvisably-no-sandbox \
+  --config comparator_cyclic_dynamics.json --json
 \end{verbatim}}
-Both comparator runs complete with \texttt{"judgement": "accepted"}, \texttt{build\_solution} warning-free (\texttt{6278} and \texttt{6310} jobs respectively), and \texttt{build\_challenge} emitting only the intentional \texttt{sorry} warnings on the compared flagship statements.
+All three comparator runs complete with \texttt{"judgement": "accepted"}, warning-free \texttt{build\_solution} (\texttt{6278}, \texttt{6310}, and \texttt{6314} jobs respectively), and \texttt{build\_challenge} emitting only the intentional \texttt{sorry} warnings on the flagship statements.
 
-\subsection{Open Bottom-Up Problems}
+\subsection{Remaining Open Bottom-Up Problems}
 
-Two concrete mathematical problems remain open for future extensions of \texttt{smithian/qig}:
+While \texttt{v0.5.0} resolves cyclic cut-certificate bottlenecks, overlapping-wedge recovery on the $[[5,1,3]]$ code, and looped 2-design scrambling convergence under an assumed spectral gap, three natural problems remain open:
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{Cyclic hyperbolic tilings and overlapping multi-observer wedges.} Our exact min-cut duality (Theorem~\ref{thm:crofton}) and recursive DP calibration (Theorem~\ref{thm:phase-transition}) exploit tree acyclicity and unique paths. Extending both to finite planar hyperbolic tilings (e.g., $\{5,4\}$ or $\{4,5\}$ tessellations with non-trivial cycles, modeling HaPPY codes~\cite{PastawskiYoshidaHarlowPreskill2015} and overlapping static-patch wedges) requires replacing unique-path induction with a verified finite max-flow/min-cut (Menger) theorem and characterizing when closed loops force deviations from the exact tree entropy cone.
-  \item \textbf{Dynamical generation of wall 2-designs without spectral rank collapse.} Theorem~\ref{thm:duality} quantifies over an abstract finite \lean{UnitaryTwoDesign d} (instantiated concretely at $d=2$ by \lean{clifford1TwoDesign}). Constructing explicit higher-dimensional ($d = 2^n$ or $3^n$) polynomial-depth random Clifford or Weyl--Heisenberg circuits that form exact or $\eta$-approximate unitary 2-designs---and proving that composing such wall-compatible unitaries preserves the minimum cut rank forced by Theorem~\ref{thm:weyl} without triggering spectral collapse of the effective EFT Gram matrix $G = A^\dagger A$---remains a natural next step toward connecting static horizon codes to Lorentzian dynamics.
+  \item \textbf{Verified finite max-flow/min-cut (Menger) and planar hyperbolic tilings.} Theorem~\ref{thm:cyclic}(1) takes cut factorizations across every separating vertex cut as hypotheses. Formalizing Ford--Fulkerson / Menger duality and extending the $[[5,1,3]]$ building block to full finite planar $\{5,4\}$ or $\{4,5\}$ hyperbolic tensor-network tilings~\cite{PastawskiYoshidaHarlowPreskill2015} remains open.
+  \item \textbf{Explicit higher-dimensional spectral-gap proofs.} Theorem~\ref{thm:looped}(2) exhibits a concrete gapped step ensemble at $d = 2$ (\lean{lazyCliffordStep}, $\lambda_2 = 1/2$). Proving explicit inverse-polynomial or constant second-moment spectral gaps $\lambda_2 < 1$ for local random Clifford or Weyl--Heisenberg circuits on $n$-qubit/qudit walls ($d = 2^n$ or $3^n$) would remove \lean{HasSecondMomentGap} as a hypothesis.
+  \item \textbf{Minimax Bures/diamond-norm AQEC duality.} Upgrading the Frobenius-norm approximate Knill--Laflamme floor (Theorem~\ref{thm:phase-transition}(3)(c)) and entanglement-fidelity bounds to full B\'eny--Oreshkov minimax SDP duality~\cite{BenyOreshkov2010} in diamond norm remains an inviting target.
 \end{enumerate}
 
 \bibliographystyle{plain}
