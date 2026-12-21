@@ -860,14 +860,16 @@ def bitFlipCode : CodeProjector (Fin 8) where
 
 /-- Bit-flip permutations on 3-qubit computational basis `Fin 8`:
 `0 ↦ I`, `1 ↦ X₁`, `2 ↦ X₂`, `3 ↦ X₃`. -/
-def bitFlipPerm : Fin 4 → Fin 8 → Fin 8
-  | 0, i => i
-  | 1, 0 => 4 | 1, 1 => 5 | 1, 2 => 6 | 1, 3 => 7
-  | 1, 4 => 0 | 1, 5 => 1 | 1, 6 => 2 | 1, 7 => 3
-  | 2, 0 => 2 | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1
-  | 2, 4 => 6 | 2, 5 => 7 | 2, 6 => 4 | 2, 7 => 5
-  | 3, 0 => 1 | 3, 1 => 0 | 3, 2 => 3 | 3, 3 => 2
-  | 3, 4 => 5 | 3, 5 => 4 | 3, 6 => 7 | 3, 7 => 6
+def bitFlipPerm (a : Fin 4) (i : Fin 8) : Fin 8 :=
+  ⟨(match a.val, i.val with
+    | 0, x => x
+    | 1, 0 => 4 | 1, 1 => 5 | 1, 2 => 6 | 1, 3 => 7
+    | 1, 4 => 0 | 1, 5 => 1 | 1, 6 => 2 | 1, 7 => 3
+    | 2, 0 => 2 | 2, 1 => 3 | 2, 2 => 0 | 2, 3 => 1
+    | 2, 4 => 6 | 2, 5 => 7 | 2, 6 => 4 | 2, 7 => 5
+    | 3, 0 => 1 | 3, 1 => 0 | 3, 2 => 3 | 3, 3 => 2
+    | 3, 4 => 5 | 3, 5 => 4 | 3, 6 => 7 | 3, 7 => 6
+    | _, x => x) % 8, Nat.mod_lt _ (Nat.succ_pos 7)⟩
 
 theorem bitFlipPerm_involutive (a : Fin 4) (i : Fin 8) :
     bitFlipPerm a (bitFlipPerm a i) = i := by
@@ -1090,7 +1092,18 @@ def bitFlipRecovery : KrausChannel (Fin 8) (Fin 8) 4 where
     simp_rw [hsyndrome]
     ext i j
     simp only [Matrix.sum_apply, Matrix.diagonal_apply, Matrix.one_apply]
-    fin_cases i <;> fin_cases j <;> simp [bitFlipPerm, Fin.sum_univ_four]
+    by_cases hij : i = j
+    · subst hij
+      simp only [↓reduceIte]
+      rw [Fin.sum_univ_four]
+      have hbp : bitFlipPerm 0 0 = 0 ∧ bitFlipPerm 0 7 = 7 ∧
+          bitFlipPerm 1 0 = 4 ∧ bitFlipPerm 1 7 = 3 ∧
+          bitFlipPerm 2 0 = 2 ∧ bitFlipPerm 2 7 = 5 ∧
+          bitFlipPerm 3 0 = 1 ∧ bitFlipPerm 3 7 = 6 := by decide
+      rcases hbp with ⟨h00, h07, h10, h17, h20, h27, h30, h37⟩
+      rw [h00, h07, h10, h17, h20, h27, h30, h37]
+      fin_cases i <;> simp
+    · simp [hij]
 
 /-- **Verified 3-Qubit Bit-Flip Recovery:** for every bit-flip noise distribution `p` and every
 code-supported state `ρ`, majority-vote recovery restores `ρ` exactly. -/

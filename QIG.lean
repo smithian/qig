@@ -10,3 +10,4 @@ public import QIG.ChannelFidelity
 public import QIG.KnillLaflammeQEC
 public import QIG.OperatorLogConvexity
 public import QIG.QuantumEntropyDPI
+public import QIG.ApproximateQEC
