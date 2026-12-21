@@ -2,12 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "QIG.choi_kraus_stinespring_equivalence",
-    "QIG.peres_horodecki_ppt_and_isotropic_threshold",
-    "QIG.schumacher_entanglement_fidelity_and_stability",
-    "QIG.parallel_bell_bond_dimension_floor_exact",
-    "QIG.knill_laflamme_qec_equivalence",
-    "QIG.nonvacuity_qig_challenge_bundle"
+    "QIG.data_processing_inequality_quantumRelativeEntropy",
+    "QIG.joint_convexity_quantumRelativeEntropy",
+    "QIG.strong_subadditivity_vonNeumannEntropy"
   ],
   "permitted_axioms": [
     "propext",

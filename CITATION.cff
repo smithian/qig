@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-version: "0.1.0"
+version: "0.2.0"
 message: "If you use this software, please cite it as below."
 title: "QIG: Formalized Finite-Dimensional Quantum Information Theory in Lean 4"
 authors:
@@ -10,13 +10,13 @@ keywords:
   - Lean 4
   - Mathlib
   - quantum information theory
-  - Choi-Jamiolkowski isomorphism
+  - quantum relative entropy
+  - von Neumann entropy
+  - data-processing inequality
+  - Lindblad-Uhlmann
+  - joint convexity
+  - strong subadditivity
+  - Lieb-Ruskai
   - Kraus channels
-  - partial transpose
-  - PPT criterion
-  - entanglement fidelity
-  - tensor networks
-  - bond dimension
-  - Knill-Laflamme
-  - quantum error correction
+  - Choi-Jamiolkowski isomorphism
   - formal verification

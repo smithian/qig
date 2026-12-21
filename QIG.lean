@@ -8,3 +8,5 @@ public import QIG.PartialTransposePPT
 public import QIG.BondDimensionFloor
 public import QIG.ChannelFidelity
 public import QIG.KnillLaflammeQEC
+public import QIG.OperatorLogConvexity
+public import QIG.QuantumEntropyDPI

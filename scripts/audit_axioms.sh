@@ -188,13 +188,69 @@ import Solution
 #print axioms QIG.logicalPlusState_isCodeState
 #print axioms QIG.bitFlipRecovery_corrects_logicalPlus
 
--- Solution bridge declarations (6)
-#print axioms QIG.choi_kraus_stinespring_equivalence
-#print axioms QIG.peres_horodecki_ppt_and_isotropic_threshold
-#print axioms QIG.schumacher_entanglement_fidelity_and_stability
-#print axioms QIG.parallel_bell_bond_dimension_floor_exact
-#print axioms QIG.knill_laflamme_qec_equivalence
-#print axioms QIG.nonvacuity_qig_challenge_bundle
+-- Phase 4: QIG.OperatorLogConvexity (34)
+#print axioms QIG.cfc_conj_diagonal
+#print axioms QIG.isHermitian_eq_conj_diagonal
+#print axioms QIG.cfc_eq_conj_diagonal
+#print axioms QIG.isHermitian_cfc
+#print axioms QIG.posSemidef_cfc_of_nonneg
+#print axioms QIG.posDef_cfc_of_pos
+#print axioms QIG.trace_cfc_eq_sum
+#print axioms QIG.vonNeumannEntropy_eq_sum
+#print axioms QIG.cfc_mul_eq
+#print axioms QIG.cfc_smul_add_smul_one
+#print axioms QIG.cfc_add_smul_one
+#print axioms QIG.cfc_id_eq
+#print axioms QIG.cfc_const_one
+#print axioms QIG.cfc_posDef_inv_eq
+#print axioms QIG.cfc_posDef_sqrt_sq
+#print axioms QIG.cfc_posDef_sqrt_mul_invSqrt
+#print axioms QIG.cfc_posDef_invSqrt_mul_sqrt
+#print axioms QIG.cfc_posDef_invSqrt_sq
+#print axioms QIG.cfc_posDef_mul_log
+#print axioms QIG.cfc_log_inv
+#print axioms QIG.cfc_log_transpose
+#print axioms QIG.posDef_kronecker
+#print axioms QIG.cfc_log_kronecker
+#print axioms QIG.cfc_log_smul_pos
+#print axioms QIG.posSemidef_inv_sub_inv_of_le
+#print axioms QIG.quadForm_inv_contraction_add_le
+#print axioms QIG.quadForm_inv_le_contraction_of_le
+#print axioms QIG.integral_resolvent_eq
+#print axioms QIG.tendsto_integral_resolvent_eq_log
+#print axioms QIG.tendsto_integral_quadForm_resolvent_eq_matrixLog
+#print axioms QIG.matrixLog_mono
+#print axioms QIG.quadForm_matrixLog_contraction_le
+#print axioms QIG.tendsto_vonNeumannEntropy_mix
+#print axioms QIG.tendsto_trace_mul_cfc_log_mix
+
+-- Phase 4: QIG.QuantumEntropyDPI (26)
+#print axioms QIG.KrausChannel.adjointApply_one
+#print axioms QIG.KrausChannel.adjointApply_conjTranspose
+#print axioms QIG.KrausChannel.trace_mul_adjointApply
+#print axioms QIG.KrausChannel.isHermitian_adjointApply
+#print axioms QIG.KrausChannel.posSemidef_adjointApply
+#print axioms QIG.KrausChannel.kadison_schwarz
+#print axioms QIG.unvecMat_vecMat
+#print axioms QIG.vecMat_unvecMat
+#print axioms QIG.vecMat_sum
+#print axioms QIG.star_vecMat_dot_vecMat
+#print axioms QIG.kronecker_transpose_mulVec_vecMat
+#print axioms QIG.posDef_transpose
+#print axioms QIG.posDef_relModOp
+#print axioms QIG.quadForm_relModOp_log_eq_neg_quantumRelativeEntropy
+#print axioms QIG.petzContraction_mulVec
+#print axioms QIG.petzContraction_map_sqrt
+#print axioms QIG.petzContraction_isContraction
+#print axioms QIG.petzContraction_relModOp_le
+#print axioms QIG.data_processing_inequality_posDef
+#print axioms QIG.depolarizeMix_apply
+#print axioms QIG.data_processing_inequality_quantumRelativeEntropy
+#print axioms QIG.quantumRelativeEntropy_nonneg
+#print axioms QIG.joint_convexity_quantumRelativeEntropy
+#print axioms QIG.partialTraceThird_apply
+#print axioms QIG.strong_subadditivity_posDef
+#print axioms QIG.strong_subadditivity_vonNeumannEntropy
 EOF
 )"
 echo "${axioms_out}"
@@ -213,7 +269,7 @@ dep_lines = [
     for ln in out.splitlines()
     if "depends on axioms:" in ln or "does not depend on any axioms" in ln
 ]
-expected = 134
+expected = 188
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)
