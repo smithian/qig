@@ -108,6 +108,8 @@ lake build QIG ChallengeCroftonAQEC SolutionCroftonAQEC
 lake comparator --inadvisably-no-sandbox --config comparator_crofton_aqec.json --json
 ```
 
+For the planned next stage (closed-horizon double-trees, Weyl–Heisenberg wall cocycles, and finite 2-design non-isometric subspace QEC, audited against `gbdl/ds-frontier` / `arXiv:2612.30255`), see [docs/ROADMAP_v0.4.md](docs/ROADMAP_v0.4.md).
+
 ## Build, Audit & Comparator Verification
 
 ```bash
