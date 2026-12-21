@@ -1,0 +1,16 @@
+{
+  "challenge_module": "ChallengeCyclicDynamics",
+  "solution_module": "SolutionCyclicDynamics",
+  "theorem_names": [
+    "QIG.cyclic_graph_bottleneck_and_pentagon_overlapping_wedges",
+    "QIG.looped_scrambling_contraction_and_rankguard_collapse",
+    "QIG.looped_horizon_multi_observer_eft_duality"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false,
+  "enable_lean4export": true
+}

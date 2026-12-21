@@ -31,3 +31,9 @@ name = "ChallengeHorizonDuality"
 
 [[lean_lib]]
 name = "SolutionHorizonDuality"
+
+[[lean_lib]]
+name = "ChallengeCyclicDynamics"
+
+[[lean_lib]]
+name = "SolutionCyclicDynamics"

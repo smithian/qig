@@ -9,7 +9,7 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 - `comparator.json` — Palomar Comparator configuration comparing the 3 flagship theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
 - `formalization.yaml` — Palomar `v0.4` metadata manifest with canonical literature citations and alignment table.
 - `CITATION.cff` — Software citation metadata (`v0.2.1`, Apache-2.0).
-- `QIG.lean` — Root library module exporting all 10 Phase 1–4 (`v0.2.1`) modules, the 4 `feat/v0.3-crofton-aqec` modules (`QIG.ApproximateQEC`, `QIG.Kinematic.CroftonTree`, `QIG.Kinematic.EntropyCone`, `QIG.AQEC.TreeCapacityDuality`), and the 3 `feat/v0.4-horizon-duality` modules (`QIG.Wall.WeylHeisenbergCocycle`, `QIG.Kinematic.ClosedHorizonGraph`, `QIG.AQEC.NonIsometricSubspaceQEC`).
+- `QIG.lean` — Root library module exporting all 10 Phase 1–4 (`v0.2.1`) modules, the 4 `feat/v0.3-crofton-aqec` modules (`QIG.ApproximateQEC`, `QIG.Kinematic.CroftonTree`, `QIG.Kinematic.EntropyCone`, `QIG.AQEC.TreeCapacityDuality`), the 3 `feat/v0.4-horizon-duality` modules (`QIG.Wall.WeylHeisenbergCocycle`, `QIG.Kinematic.ClosedHorizonGraph`, `QIG.AQEC.NonIsometricSubspaceQEC`), and the 2 `feat/v0.5-cyclic-dynamics` modules (`QIG.Cyclic.OverlappingWedges`, `QIG.Dynamics.LoopedScrambling`).
 - `ChallengeCroftonAQEC.lean` — Self-contained Mathlib-only Comparator challenge interface (`795` lines, `0` `MeasureTheory` imports, `0` `sorry`s in definitions) for the 3 flagship Crofton–AQEC theorems on `feat/v0.3-crofton-aqec`.
 - `SolutionCroftonAQEC.lean` — Proof bridge re-exporting `QIG` and discharging all 3 flagship declarations in `ChallengeCroftonAQEC.lean` with `0 sorry`s.
 - `comparator_crofton_aqec.json` — Comparator configuration comparing the 3 flagship Crofton–AQEC theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
@@ -139,6 +139,40 @@ This branch builds on `feat/v0.3-crofton-aqec` (`705e3f2`) without modifying `ma
 ```bash
 lake build QIG ChallengeHorizonDuality SolutionHorizonDuality
 lake comparator --inadvisably-no-sandbox --config comparator_horizon_duality.json --json
+```
+
+```bash
+lake build QIG ChallengeHorizonDuality SolutionHorizonDuality
+lake comparator --inadvisably-no-sandbox --config comparator_horizon_duality.json --json
+```
+
+## Cyclic Overlapping Wedges & Looped Horizon Scrambling (`feat/v0.5-cyclic-dynamics`)
+
+This branch builds on `feat/v0.4-horizon-duality` (`0c66808`) without modifying `main`, tags `v0.1.0`–`v0.2.1`, existing `v0.2`/`v0.3`/`v0.4` comparator bundles, or existing `QIG/` module files. It addresses both open problems from `v0.4` via two new modules and a dedicated Comparator bundle.
+
+### Modules & Comparator Bundle
+
+- `QIG/Cyclic/OverlappingWedges.lean` (`694` lines, **`0` `MeasureTheory` transitive imports** out of `4587` modules) — Arbitrary finite (possibly cyclic) `WeightedBoundaryGraph` cut-certificate bottleneck (`cutBondCapacity`, `cyclic_single_cut_bottleneck`, `cyclic_minCut_bottleneck`, zero max-flow/Menger assumption), non-tree witness `cycle5Graph` (`¬ cycle5Graph.IsTree`), and the concrete cyclic `[[5,1,3]]` Laflamme perfect code (`pentagonCode513 : CodeIsometry 32 2`, integer verification via kernel `decide`, zero `native_decide`) achieving simultaneous exact 4-Kraus recovery (`entanglementFidelity = 1`) on all 5 overlapping 3-qubit wedges `{j, j+1, j+2 mod 5}` and exact decoupling (`((4 : ℂ)⁻¹ * ρ.trace) • 1`) on all 5 cyclic 2-qubit overlaps `{j, j+1 mod 5}`.
+- `QIG/Dynamics/LoopedScrambling.lean` (`1146` lines) — Finite `UnitaryStepEnsemble d`, Weingarten 2-fold twirl projector `haarTwirl2 d`, moment transfer superoperator `momentTransfer2`, depth-`T` path composition (`pathWeight`, `pathUnitary`, `loop_transfer_eq_iterate`), `HasSecondMomentGap` exponential Frobenius contraction (`≤ lam2 ^ T * frobNorm (X - haarTwirl2 d X)`), concrete gapped `d = 2` witness `lazyCliffordStep` (`m = 13`, `lam2 = 1/2`), exact depth-`T` subspace distortion bound with closed-form `scramblingPrefactor d D_wall k`, permanent looped `RankGuard` collapse ceiling (`≤ (r_collapse / k)^2 < 1` for all `T + 1 ≥ 1`), and simultaneous multi-observer EFT survival (`looped_horizon_multi_observer_eft_duality`, coupled directly to `GluedBondTree`, `TreeChannelNet G.south d`, `G.wallDim`, and `cptp_leakage_recovery_of_near_isometry`).
+- `ChallengeCyclicDynamics.lean` (`631` lines, Mathlib-only, **`0` `MeasureTheory` transitive imports** out of `4163` modules, `10` pure well-typedness/plumbing helpers, `0` `sorry`s in definitions), `SolutionCyclicDynamics.lean` (`10` lines), and `comparator_cyclic_dynamics.json` — Comparator bundle comparing the 3 flagship theorems below (`permitted_axioms: ["propext", "Quot.sound", "Classical.choice"]`, `"judgement": "accepted"` in `1:08.47`, `0` diffs across `164` transitive constants including `.olean.private` theorem values, `leanchecker` 3/3 PASS: `OverlappingWedges` `19.8s`, `LoopedScrambling` `15.9s`, `SolutionCyclicDynamics` `15.2s`).
+
+### Flagship Theorems (`comparator_cyclic_dynamics.json`)
+
+1. **`QIG.cyclic_graph_bottleneck_and_pentagon_overlapping_wedges`** — Combines (a) the general cyclic `bulkToRegionMinCut` fidelity ceiling `F_e(R.comp Φ) ≤ 2 ^ (2 * (bulkToRegionMinCut W root A hroot - Real.logb 2 d))` whenever `Φ` factors across every separating vertex cut `U` (zero max-flow/Menger), (b) the concrete non-tree witness `¬ cycle5Graph.IsTree`, and (c) existence of `C : CodeIsometry 32 2` admitting exact recovery (`F_e = 1`) on all 5 cyclic 3-qubit wedges while mapping every 2-qubit overlap to `((4 : ℂ)⁻¹ * ρ.trace) • 1`.
+2. **`QIG.looped_scrambling_contraction_and_rankguard_collapse`** — Combines (a) depth-`T` exponential Frobenius contraction of `(momentTransfer2 ν)^[T]` to `haarTwirl2 d`, (b) existence of a gapped `d = 2` ensemble (`0 < gap < 1`), (c) the depth-`T` subspace distortion bound with closed-form `scramblingPrefactor d D_wall k`, and (d) the permanent `RankGuard` collapse ceiling `F_e ≤ (r_collapse / k)^2 < 1` for every step channel factoring through `r_collapse < k` across all loop depths `T + 1 ≥ 1`.
+3. **`QIG.looped_horizon_multi_observer_eft_duality`** — Couples `GluedBondTree`'s global cut-capacity breakdown (`F_e^global ≤ (G.wallDim / d)^2 < 1` and nontrivial kernel for every horizon map) directly with simultaneous existence of **one single deterministic depth-`T` circuit** `γ_star` (`0 < pathWeight ν γ_star`) yielding zero-post-selection leakage-completed CPTP encoding/recovery channels `(Φ_EFT, R_EFT)` achieving `frobNorm (A_aᴴ * A_a - 1) < δ`, `(1 - δ) / (1 + δ) ≤ F_e^EFT`, and `1 - 2 * δ < F_e^EFT` for **every** observer subspace `a : Fin M` simultaneously under the union-bound threshold.
+
+### Physical Motivation vs. Literal Lean 4 Scope (`v0.5.0`)
+
+- **Motivation (informal):** Illustrates overlapping-wedge complementarity on cyclic error-correcting geometries (analogous to the 5-qubit building block of holographic pentagon codes) and dynamical scrambling-time emergence of simultaneous multi-observer local EFT patches on closed horizons without post-selection.
+- **Literal Lean 4 scope:** Finite `WeightedBoundaryGraph` cut-certificate products (`cutBondCapacity`), explicit 5-qubit complex matrix algebra (`pentagonCode513`, `fiveQubitKeep3Channel`, `fiveQubitKeep2Channel`), finite probability ensembles (`UnitaryStepEnsemble`), Frobenius-norm contraction of the 2-fold transfer operator, inductive `GluedBondTree` channel factorizations, and leakage-completed `KrausChannel`s into `Fin G.wallDim ⊕ Fin k`.
+- **Explicit non-claims:** This branch does **not** formalize a general finite max-flow/min-cut (Menger) theorem on arbitrary cyclic graphs (the cyclic ceiling takes cut factorizations as hypotheses), infinite planar hyperbolic tilings (`{5,4}`/`{4,5}` HaPPY codes), Haar `MeasureTheory` on `U(d)`, higher-dimensional explicit spectral-gap proofs beyond `d = 2` (`lazyCliffordStep`), or Bures-distance / diamond-norm minimax QEC duality.
+
+### Verify the Cyclic Dynamics Comparator Bundle
+
+```bash
+lake build QIG ChallengeCyclicDynamics SolutionCyclicDynamics
+lake comparator --inadvisably-no-sandbox --config comparator_cyclic_dynamics.json --json
 ```
 
 ## Build, Audit & Comparator Verification
