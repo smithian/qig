@@ -11,3 +11,6 @@ public import QIG.KnillLaflammeQEC
 public import QIG.OperatorLogConvexity
 public import QIG.QuantumEntropyDPI
 public import QIG.ApproximateQEC
+public import QIG.Kinematic.CroftonTree
+public import QIG.Kinematic.EntropyCone
+public import QIG.AQEC.TreeCapacityDuality

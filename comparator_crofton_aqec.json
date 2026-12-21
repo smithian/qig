@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ChallengeCroftonAQEC",
+  "solution_module": "SolutionCroftonAQEC",
+  "theorem_names": [
+    "QIG.crofton_tree_hyperbolicity_and_entropy_cone",
+    "QIG.crofton_tree_capacity_phase_transition",
+    "QIG.hyperbolic_tree_saturation_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -9,7 +9,10 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 - `comparator.json` — Palomar Comparator configuration comparing the 3 flagship theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
 - `formalization.yaml` — Palomar `v0.4` metadata manifest with canonical literature citations and alignment table.
 - `CITATION.cff` — Software citation metadata (`v0.2.1`, Apache-2.0).
-- `QIG.lean` — Root library module exporting all 10 Phase 1–4 modules.
+- `QIG.lean` — Root library module exporting all 10 Phase 1–4 (`v0.2.1`) modules plus the 4 `feat/v0.3-crofton-aqec` modules (`QIG.ApproximateQEC`, `QIG.Kinematic.CroftonTree`, `QIG.Kinematic.EntropyCone`, `QIG.AQEC.TreeCapacityDuality`).
+- `ChallengeCroftonAQEC.lean` — Self-contained Mathlib-only Comparator challenge interface (`795` lines, `0` `MeasureTheory` imports, `0` `sorry`s in definitions) for the 3 flagship Crofton–AQEC theorems on `feat/v0.3-crofton-aqec`.
+- `SolutionCroftonAQEC.lean` — Proof bridge re-exporting `QIG` and discharging all 3 flagship declarations in `ChallengeCroftonAQEC.lean` with `0 sorry`s.
+- `comparator_crofton_aqec.json` — Comparator configuration comparing the 3 flagship Crofton–AQEC theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
 - `QIG/PartialTrace.lean` — `DensityMatrix`, bipartite partial traces (`partialTraceRight` / `partialTraceLeft`), positivity/trace/Hermiticity preservation, Kronecker factorization, and product vs. Bell state separation witnesses.
 - `QIG/ChoiKraus.lean` — `KrausChannel`, CPTP density-matrix evolution, the Choi-Jamiołkowski matrix, Kraus-Choi factorization and rank inequality, and the full-rank completely depolarizing channel witness.
 - `QIG/PurityEntanglementBound.lean` — Matrix Frobenius norm, Rényi-2 purity, spectral Cauchy-Schwarz rank-purity lower bounds, partial-trace Frobenius contraction, and certified Bell-state non-collapse perturbation bounds.
@@ -20,6 +23,10 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 - `QIG/KnillLaflammeQEC.lean` — `CodeProjector`, `IsCodeState`, full Knill–Laflamme necessity and sufficiency (orthogonal and general PSD `α`), and verified 3-qubit bit-flip repetition code on `Fin 8`.
 - `QIG/OperatorLogConvexity.lean` — Hermitian functional calculus (`cfc`) unitary-diagonalization lemmas, resolvent integral operator monotonicity of `Real.log` (`matrixLog_mono`), contraction inequality for `log`, `vonNeumannEntropy`, `quantumRelativeEntropy`, and commuting isotropic mixture continuity as `δ → 0⁺`.
 - `QIG/QuantumEntropyDPI.lean` — `KrausChannel.kadison_schwarz`, Hilbert–Schmidt relative modular operator `relModOp`, Petz contraction (`petzContraction_isContraction`, `petzContraction_relModOp_le`), **Lindblad–Uhlmann Data-Processing Inequality**, **Klein's Inequality**, **Joint Convexity of Quantum Relative Entropy**, and **Lieb–Ruskai Strong Subadditivity of von Neumann Entropy** for all tripartite `DensityMatrix (A × B × C)`.
+- `QIG/ApproximateQEC.lean` — `CodeIsometry`, `KrausChannel.comp`, `logicalEntanglementFidelity`, approximate Knill–Laflamme Frobenius-norm fidelity floors, and the 3-qubit coherent bit-flip rotation witness on `Fin 8`.
+- `QIG/Kinematic/CroftonTree.lean` — `WeightedBoundaryGraph`, discrete `croftonMeasure`, distinct `boundaryMinCutEntropy` vs. `bulkToRegionMinCut` definitions, bridge inequality, exact edge-cut separation duality, and 4-point hyperbolicity of `croftonDist` on finite trees.
+- `QIG/Kinematic/EntropyCone.lean` — 1-Lipschitz Boolean contraction-map engine proving strong subadditivity (`boundaryMinCutEntropy_ssa`) and monogamy of mutual information (`boundaryMinCutEntropy_mmi`, `I₃(A:B:C) ≤ 0`).
+- `QIG/AQEC/TreeCapacityDuality.lean` — Bond-weighted rooted trees (`BondTree`), exact DP-to-`bulkToRegionMinCut` calibration, sharp CPTP bottleneck ceiling `(D / d)^2`, load-bearing `TreeChannelNet`/`TreeIsometricNet` phase transition, and the concrete `binaryDepth2Tree` saturation witness.
 - `scripts/audit_axioms.sh` — Verification gate enforcing zero banned tokens, zero `sorry`s in `QIG/`, `QIG.lean`, and `Solution.lean`, cold warning-free `lake build`, `lake env leanchecker QIG` & `Solution`, and kernel `#print axioms` audit over 188 declarations.
 - `.github/workflows/ci.yml` — GitHub Actions CI running the Lean audit, `lake comparator`, and pinned Palomar preflight workflow.
 - `timestamps/` — Dual RFC 3161 timestamp receipts (`MANIFEST.sha256`, `MANIFEST.tsq`, `MANIFEST.digicert.tsr`, `MANIFEST.freetsa.tsr`) with offline FreeTSA certificates.
@@ -62,6 +69,44 @@ All theorems are stated over **finite-dimensional complex matrix algebras** (`Ma
 | 4 | `QIG.OperatorLogConvexity` | 34 | `cfc_conj_diagonal`, `cfc_log_kronecker`, `posSemidef_inv_sub_inv_of_le`, `matrixLog_mono`, `quadForm_matrixLog_contraction_le`, `tendsto_vonNeumannEntropy_mix`, `tendsto_trace_mul_cfc_log_mix` |
 | 4 | `QIG.QuantumEntropyDPI` | 26 | `KrausChannel.kadison_schwarz`, `petzContraction_isContraction`, `petzContraction_relModOp_le`, `data_processing_inequality_quantumRelativeEntropy`, `quantumRelativeEntropy_nonneg`, `joint_convexity_quantumRelativeEntropy`, `strong_subadditivity_vonNeumannEntropy` |
 | **Total** | **10 modules + `QIG` + `Solution`** | **188** | **0 `sorry`, 0 warnings, standard axioms only** |
+
+## Crofton–AQEC Tree Capacity Duality (`feat/v0.3-crofton-aqec`)
+
+This feature branch extends the `v0.2.1` baseline (leaving `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml`, and `timestamps/` untouched while `v0.2.1` is under review) with a standalone, zero-`MeasureTheory` kinematic Crofton–AQEC suite and its own Comparator bundle.
+
+### Modules & Comparator Bundle
+
+- `QIG/ApproximateQEC.lean` (`1188` lines) — `CodeIsometry`, `KrausChannel.comp`, `logicalEntanglementFidelity`, approximate Knill–Laflamme fidelity floors (`(1 - 2ε/√d)^2` when `2ε ≤ √d`, and linear `1 - 4ε/√d`), and a 3-qubit coherent bit-flip rotation witness on `Fin 8`.
+- `QIG/Kinematic/CroftonTree.lean` (`639` lines) — Finite `WeightedBoundaryGraph V`, discrete `croftonMeasure`, vertex-cut boundary edges, distinct `boundaryMinCutEntropy` (over `{U | U ∩ W.leaves = A}`) and `bulkToRegionMinCut` (over `{U | root ∉ U ∧ A ⊆ U}`), bridge inequality, exact edge-cut separation duality, laminar bridge bipartitions, and zero-`δ` 4-point hyperbolicity of `croftonDist` on finite trees.
+- `QIG/Kinematic/EntropyCone.lean` (`271` lines) — Elementary 1-Lipschitz Boolean contraction-map engine proving `boundaryMinCutEntropy_of_contraction`, strong subadditivity (`boundaryMinCutEntropy_ssa`), and monogamy of mutual information (`boundaryMinCutEntropy_mmi`, `I₃(A:B:C) ≤ 0`).
+- `QIG/AQEC/TreeCapacityDuality.lean` (`3223` lines) — Inductive bond-weighted rooted trees (`BondTree`), canonical `BondTree.toWeightedGraph`, exact DP calibration `Real.logb 2 (t.rootCutDim A : ℝ) = bulkToRegionMinCut`, standalone sharp CPTP bottleneck theorems (`entanglementFidelity_bottleneck_le`, `entanglementFidelity_bottleneck_sharp`), load-bearing `TreeChannelNet`/`TreeIsometricNet` factorization and phase transition, and the concrete `binaryDepth2Tree` saturation witness.
+- `ChallengeCroftonAQEC.lean` (`795` lines), `SolutionCroftonAQEC.lean` (`17` lines), and `comparator_crofton_aqec.json` (`14` lines) — Self-contained Mathlib-only Comparator bundle comparing the 3 flagship theorems below with `permitted_axioms: ["propext", "Quot.sound", "Classical.choice"]` (`"judgement": "accepted"` in `1:12.13`, `0` transitive constant diffs across `755` visited QIG constants, `leanchecker` PASS on all 4 modules).
+
+### Flagship Theorems (`comparator_crofton_aqec.json`)
+
+1. **`QIG.crofton_tree_hyperbolicity_and_entropy_cone`** — For every finite `WeightedBoundaryGraph V` with `W.G.IsTree`:
+   - 4-point hyperbolicity of `croftonDist`: `d(x, y) + d(z, w) ≤ max (d(x, z) + d(y, w)) (d(x, w) + d(y, z))`.
+   - Exact edge-cut separation duality for both `boundaryMinCutEntropy W A hA` (separating `A` from `W.leaves \ A`) and `bulkToRegionMinCut W root A hroot` (separating `A` from `{root}`).
+   - Root-outside-leaves bridge inequality: `min (bulkToRegionMinCut W root A _) (bulkToRegionMinCut W root (W.leaves \ A) _) ≤ boundaryMinCutEntropy W A hA`.
+   - Strong subadditivity and monogamy of mutual information (`I₃(A:B:C) ≤ 0`) for pairwise disjoint `A, B, C ⊆ W.leaves`.
+2. **`QIG.crofton_tree_capacity_phase_transition`** — For every internal, expanding `BondTree` `t` with bond dimensions `≥ 2` (`AllBondGeTwo`), duplicate-free leaf IDs (`NodupLeaves`), intact region `A : Finset ℕ`, and `0 < d`, writing `D_cut := t.rootCutDim A`:
+   - **Geometric calibration:** `Real.logb 2 (D_cut : ℝ) = bulkToRegionMinCut (t.toWeightedGraph hge) t.rootVertex (t.leafVertices A) (t.rootVertex_notMem_leafVertices hint A)`.
+   - **Sub-threshold exact recovery (`d ≤ D_cut`):** Existence of `C : TreeIsometricNet t d` and recovery channel `R` achieving `entanglementFidelity hd (R.comp (C.toChannelNet.rootErasureChannel A)) = 1`.
+   - **Super-threshold capacity saturation (`D_cut < d`):** Every `net : TreeChannelNet t d` and recovery `R` obeys `entanglementFidelity hd (R.comp (net.rootErasureChannel A)) ≤ ((D_cut : ℝ) / (d : ℝ)) ^ 2 < 1` (cut factorization discharged internally from the tree geometry); this ceiling is sharply attained by CPTP bottleneck maps `Φ : Fin d → Fin D_cut`, `Ψ : Fin D_cut → Fin d`; and every `C : TreeIsometricNet t d`, recovery `R_chan`, and approximate Knill–Laflamme perturbation `Δ` of Frobenius norm `ε` obeys `((d : ℝ) - (D_cut : ℝ)) / (2 * Real.sqrt (d : ℝ)) ≤ ε`.
+3. **`QIG.hyperbolic_tree_saturation_witness`** — Concrete `binaryDepth2Tree` (`q = 2, R = 2`, uniform bond dim `2`, leaves `{0, 1, 2, 3}`, intact half-boundary `A = {0, 1}`, bulk `d = 4`) proving `rootFullDim = 16`, `rootRegionDim {0, 1} = 4 = d`, `rootCutDim {0, 1} = 2 < 4`, `Real.logb 2 (rootCutDim {0, 1} : ℝ) = 1`, `F_e ≤ 1 / 4`, and `1 / 2 ≤ ε`.
+
+### Physical Motivation vs. Literal Lean 4 Scope
+
+- **Motivation (informal):** These results provide a discrete quantum-information analogue of AdS kinematic Crofton space, finite reflection-wall cutoffs, holographic entropy cone inequalities, and horizon capacity saturation / non-isometric QEC regimes.
+- **Literal Lean 4 scope:** Every definition and theorem is pure finite combinatorics and finite-dimensional complex matrix algebra (`WeightedBoundaryGraph V`, `BondTree`, discrete edge-cut sums `croftonMeasure`, Boolean 1-Lipschitz contractions, tree-factored `KrausChannel` networks, Schumacher entanglement fidelity, and Frobenius-norm approximate Knill–Laflamme perturbations).
+- **Explicit non-claims:** This branch does **not** formalize continuum AdS/dS spacetime geometry, general cyclic hyperbolic graph tilings or arbitrary-graph Menger max-flow/min-cut, or Bures-distance / diamond-norm minimax AQEC duality (Bény–Oreshkov dual SDP characterization).
+
+### Verify the Crofton–AQEC Comparator Bundle
+
+```bash
+lake build QIG ChallengeCroftonAQEC SolutionCroftonAQEC
+lake comparator --inadvisably-no-sandbox --config comparator_crofton_aqec.json --json
+```
 
 ## Build, Audit & Comparator Verification
 
