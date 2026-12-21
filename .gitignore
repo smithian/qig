@@ -5,3 +5,12 @@ __pycache__/
 .pytest_cache/
 *.pyc
 docs/*.pdf
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
