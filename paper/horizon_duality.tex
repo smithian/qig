@@ -2,7 +2,6 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,tabularx}
 \usepackage{enumitem}
@@ -34,12 +33,23 @@
   \end{tikzpicture}\par\medskip
 }{}
 
+% Editable publication metadata (single-line updates before arXiv/Zenodo release)
+\newcommand{\AuthorName}{Ian Weston Smith}
+\newcommand{\AuthorAffiliation}{Independent Researcher}
+\newcommand{\AuthorEmail}{}     % Optional: e.g. user@example.org
+\newcommand{\AuthorORCID}{}     % Optional: e.g. 0000-0000-0000-0000
+\newcommand{\QIGRepoURL}{https://github.com/smithian/qig}
+\newcommand{\QIGBranch}{feat/v0.5-cyclic-dynamics}
+\newcommand{\QIGCommit}{b44ce31}
+\newcommand{\ZenodoDOI}{}       % Optional: e.g. 10.5281/zenodo.XXXXXXX
+
 % Compact upright macros for Lean identifiers and QI operators
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\kerop}{\operatorname{ker}}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\norm}[1]{\left\|#1\right\|}
 \newcommand{\lean}[1]{\texttt{\small\begingroup\def\_{\textunderscore\penalty0\relax}#1\endgroup}}
+\newcommand{\leanid}[1]{\lean{#1}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\N}{\mathbb{N}}
@@ -50,8 +60,12 @@
 Machine-Checked Phase Transitions Between Isometric AdS Codes\\
 and Non-Isometric EFT Subspaces}
 
-\author{Ian Weston Smith\\
-{\small Independent Researcher\thanks{Editable affiliation placeholder. Formalization repository: \url{https://github.com/smithian/qig} (branch \texttt{feat/v0.5-cyclic-dynamics}, commit \texttt{b44ce31}).}}}
+\author{\AuthorName\\
+{\small \AuthorAffiliation%
+  \ifx\AuthorEmail\empty\else\enspace(\href{mailto:\AuthorEmail}{\AuthorEmail})\fi%
+  \thanks{Repository: \url{\QIGRepoURL} (branch \texttt{\QIGBranch}, commit \texttt{\QIGCommit})%
+    \ifx\AuthorORCID\empty\else; ORCID: \texttt{\AuthorORCID}\fi%
+    \ifx\ZenodoDOI\empty\else; DOI: \href{https://doi.org/\ZenodoDOI}{\texttt{\ZenodoDOI}}\fi.}}}
 
 \date{December 2026}
 
@@ -61,7 +75,7 @@ and Non-Isometric EFT Subspaces}
 \maketitle
 
 \begin{abstract}
-We present a self-contained, machine-checked Lean~4.37.0 (Mathlib-only) formalization of discrete holographic cut geometry, projective wall-stabilizer cocycles, closed double-tree horizons, finite unitary 2-design non-isometric codes, cyclic overlapping-wedge recovery, and looped scrambling dynamics, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026}. All theorems are proved purely within finite-dimensional complex matrix algebra and finite combinatorics, with zero \texttt{sorry}s outside the standalone comparator challenge files, zero \texttt{MeasureTheory} transitive imports in all three comparator challenge interfaces (\texttt{0/4580} modules in \lean{ChallengeHorizonDuality}, \texttt{0/4163} in \lean{ChallengeCyclicDynamics}) as well as in \lean{QIG.Wall.WeylHeisenbergCocycle} (\texttt{0/4556}) and \lean{QIG.Cyclic.OverlappingWedges} (\texttt{0/4587}), and kernel verification via both \texttt{lake env leanchecker} and \texttt{lake comparator} restricted strictly to standard axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
+We present a self-contained, machine-checked Lean~4.37.0 (Mathlib-only) formalization of discrete holographic cut geometry, projective wall-stabilizer cocycles, closed double-tree horizons, finite unitary 2-design non-isometric codes, cyclic overlapping-wedge recovery, and looped scrambling dynamics, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026}. All theorems are proved purely within finite-dimensional complex matrix algebra and finite combinatorics, with zero \texttt{sorry}s outside the standalone comparator challenge files, zero \texttt{MeasureTheory} transitive imports across all three challenge interfaces (\texttt{0/4580} modules for \texttt{v0.4}, \texttt{0/4163} for \texttt{v0.5}) as well as \lean{WeylHeisenbergCocycle} (\texttt{0/4556}) and \lean{OverlappingWedges} (\texttt{0/4587}), and kernel verification via both \texttt{lake env leanchecker} and \texttt{lake comparator} restricted strictly to standard axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
 
 Our ten consolidated flagship theorems establish: (1)~on finite weighted trees, zero-$\delta$ four-point hyperbolicity of the discrete Crofton distance, exact separation duality for both unrooted boundary min-cuts and rooted bulk-to-region min-cuts (explicitly distinguished via a cherry-tree counterexample), and monogamy of mutual information ($I_3 \le 0$) via 1-Lipschitz Boolean contractions; (2)~a sharp capacity-saturation phase transition on bond-weighted trees at bulk dimension $d = D_{\mathrm{cut}}$, contrasting constructive exact isometric recovery ($F_e = 1$) below threshold with the universal Schumacher bottleneck ceiling $F_e \le (D_{\mathrm{cut}}/d)^2$, CPTP attainment, an unconditional Frobenius approximate Knill--Laflamme floor $\varepsilon \ge (d - D_{\mathrm{cut}})/(2\sqrt{d})$, and a concrete $q=2, R=2, m=2, d=4, D_A=4, D_{\mathrm{cut}}=2$ internal-bottleneck witness; (3)~qudit Weyl--Heisenberg wall-cocycle obstruction, projective irrep dimension floor $d \mid N$ ($d \le N$), cross-sector $\Z_d$ anomaly cancellation (with a concrete $d=3$ $(SU(3)_m \times E_6)/\Z_3$ branching witness), and an algebraic rank-1 projector Berry commutator identity; (4)~closed-horizon glued double-trees exhibiting observer-patch bottlenecks and the entropy-cone sign flip $I_3 \le 0 \to I_3 = \ln 2 > 0$ on the three-qubit reduced GHZ state; (5)~an exact finite 2-design Weingarten decoupling identity $\frac{k(d - D_{\mathrm{wall}})(dk - 1)}{D_{\mathrm{wall}}(d^2 - 1)} < \frac{k^2}{D_{\mathrm{wall}}}$ (witnessed by the 12-element single-qubit Clifford subgroup) coupled to a post-selection-free, leakage-completed CPTP encoding/recovery channel achieving $F_e^{\mathrm{EFT}} > 1 - 2k/\sqrt{D_{\mathrm{wall}}}$ uniformly as $d \to \infty$ despite global breakdown $F_e^{\mathrm{global}} \le (D_{\mathrm{wall}}/d)^2$; (6)~a max-flow-free \lean{bulkToRegionMinCut} bottleneck on arbitrary finite (possibly cyclic) weighted graphs paired with the concrete cyclic $[[5,1,3]]$ Laflamme perfect code~\cite{Laflamme1996} achieving simultaneous exact recovery ($F_e = 1$) on all five overlapping 3-qubit wedges and exact constant decoupling on every 2-qubit overlap; and (7)~depth-$T$ exponential Frobenius contraction of looped 2-fold moment transfer operators (witnessed by a lazy 1-qubit Clifford ensemble with exact gap $\lambda_2 = 1/2$), a permanent \texttt{RankGuard} dissipative collapse ceiling across all depths $T \ge 1$, and simultaneous zero-post-selection CPTP EFT survival across $M$ observer subspaces under one single deterministic depth-$T$ wall circuit on a closed \lean{GluedBondTree} horizon.
 
@@ -75,12 +89,12 @@ Throughout, we strictly separate machine-checked finite-dimensional theorems fro
 \section{Introduction and Epistemic Scope}
 \label{sec:intro}
 
-Understanding how bulk locality and effective field theory (EFT) emerge from finite-dimensional quantum degrees of freedom separates naturally into two complementary research directions. In \emph{top-down} string and M-theory model building, one constructs explicit compactifications with controlled positive vacuum energy and verifies discrete bundle and topological consistency conditions. A recent example is the walled M-theory de~Sitter construction of De~Luca, Silverstein, and Torroba~\cite{DeLucaSilversteinTorroba2026} (\texttt{arXiv:2612.30255}), which employs two-tier $(+,-,+)$ cancellations, an $E_8$ reflection-wall qutrit clock-and-shift algebra producing a Chern--Simons shift $\mathrm{CS} = -1/3$, and a 15{,}541-line Lean~4.35.0 formalization (\texttt{gbdl/ds-frontier}, commit \texttt{17e778f}) verifying local wall background integrals via Mathlib's \texttt{MeasureTheory} stack.
+Understanding how bulk locality and effective field theory (EFT) emerge from finite-dimensional quantum degrees of freedom separates naturally into two complementary research directions. In \emph{top-down} string and M-theory model building, one constructs explicit compactifications with controlled positive vacuum energy and verifies discrete bundle and topological consistency conditions. A motivating example is the walled M-theory de~Sitter construction of De~Luca, Silverstein, and Torroba~\cite{DeLucaSilversteinTorroba2026} (\texttt{arXiv:2612.30255}), which employs two-tier $(+,-,+)$ cancellations, an $E_8$ reflection-wall qutrit clock-and-shift algebra producing a Chern--Simons shift $\mathrm{CS} = -1/3$, and a 15{,}541-line Lean~4.35.0 wall-bundle formalization (\texttt{gbdl/ds-frontier}, commit \texttt{17e778f}) verifying local wall background integrals via Mathlib's \texttt{MeasureTheory} stack; their formalization directly motivated the bottom-up quantum-information comparison developed here.
 
 This paper pursues the \emph{bottom-up} quantum-information counterpart inside the standalone Lean~4.37.0 repository \texttt{smithian/qig}~\cite{SmithQIG2026}. Rather than formalizing 11-dimensional supergravity or continuum differential geometry, we isolate the pure finite-dimensional linear-algebraic, graph-theoretic, and operator-algebraic theorems governing:
 \begin{enumerate}[leftmargin=1.8em]
   \item \textbf{Open-tree Crofton geometry and holographic entropy inequalities} (\S\ref{sec:crofton}): discrete edge-cut measures, exact Gromov hyperbolicity, the structural distinction between boundary-to-boundary and bulk-to-region min-cuts, and monogamy of mutual information ($I_3 \le 0$).
-  \item \textbf{The exact tree capacity-saturation phase transition} (\S\ref{sec:capacity}): bottom-up dynamic-programming calibration of bond-weighted rooted trees, constructive exact isometric recovery below the cut threshold, and a sharp universal CPTP entanglement-fidelity ceiling together with an unconditional Frobenius approximate quantum error correction (AQEC) floor above threshold.
+  \item \textbf{The exact tree capacity-saturation phase transition} (\S\ref{sec:capacity}): bottom-up dynamic programming calibration of bond-weighted rooted trees, constructive exact isometric recovery below the cut threshold, and a sharp universal CPTP entanglement-fidelity ceiling together with an unconditional Frobenius approximate quantum error correction (AQEC) floor above threshold.
   \item \textbf{Projective wall cocycles and closed-horizon entropy-cone breakage} (\S\ref{sec:wall-closed}): single-sector obstructions and cross-sector $\Z_d$ central-phase cancellation modeled on the $(SU(3)_m \times E_6)/\Z_3$ branching structure of~\cite{DeLucaSilversteinTorroba2026}, an algebraic rank-1 projector commutator identity requiring zero measure theory, glued boundaryless double-trees, and the $I_3 \le 0 \to I_3 > 0$ sign flip under bulk horizon saturation.
   \item \textbf{Post-selection-free non-isometric horizon duality} (\S\ref{sec:noniso}): finite unitary 2-design Weingarten decoupling, explicit CPTP leakage completion avoiding post-selection loopholes, and simultaneous global cut breakdown versus uniform-in-$d$ low-energy EFT survival.
   \item \textbf{Cyclic overlapping wedges and looped scrambling dynamics} (\S\ref{sec:cyclic}--\S\ref{sec:looped}): max-flow-free cut-certificate bottlenecks on arbitrary finite cyclic graphs, the concrete cyclic $[[5,1,3]]$ code with simultaneous 3-wedge recovery and 2-wedge decoupling, exponential depth-$T$ contraction of looped 2-fold moment transfer operators (contrasted with permanent rank-collapse ceilings), and simultaneous multi-observer EFT survival under a single deterministic circuit.
@@ -315,7 +329,7 @@ Theorem~\ref{thm:phase-transition}(3)(b) is realized by orthogonal truncation an
 \section{Weyl--Heisenberg Wall Cocycles and Closed Horizons}
 \label{sec:wall-closed}
 
-\subsection{Cross-Sector $\Z_d$ Cocycle Cancellation (Pillar W)}
+\subsection{Cross-Sector \texorpdfstring{$\Z_d$}{Zd} Cocycle Cancellation (Pillar W)}
 \label{sec:pillar-w}
 
 In the walled M-theory model~\cite{DeLucaSilversteinTorroba2026} (Appendices~A.1--A.2 and~F), the reflection wall hosts a qutrit clock-and-shift pair $(D_3, S_3)$ satisfying $D_3 S_3 D_3^\dagger S_3^\dagger = \zeta I_3$ ($\zeta = e^{2\pi i/3}$). Inside $(SU(3)_m \times E_6)/\Z_3 \subset E_8$, the $\mathbf{27}$ of $E_6$ branches as $(1,3,\bar{3}) \oplus (\bar{3},1,3) \oplus (3,\bar{3},1)$, on each summand of which the central element $Z_6 = (1,\zeta,\zeta^{-1})$ acts as $\zeta^{-1}$, canceling the magnetic $SU(3)_m$ phase $\zeta$.
@@ -442,7 +456,7 @@ Furthermore, there exists a finite single-qubit unitary 2-design $D_2 : \text{\l
 \end{theorem}
 
 \paragraph{Concrete 12-element Clifford witness.}
-In \lean{QIG/AQEC/NonIsometricSubspaceQEC.lean}, $D_2$ is constructed explicitly as \lean{clifford1TwoDesign}: the 12-element subgroup $\{P \cdot C_j : P \in \{I, X, Y, Z\},\; j \in \{0,1,2\}\}$ with uniform weight $w_i = 1/12$, where
+The explicit witness \lean{clifford1TwoDesign} in \lean{QIG/\allowbreak AQEC/\allowbreak NonIsometricSubspaceQEC.lean} is the 12-element subgroup $\{P \cdot C_j : P \in \{I, X, Y, Z\},\; j \in \{0,1,2\}\}$ with uniform weight $w_i = 1/12$, where
 \[
   C_0 = \begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix}, \qquad
   C_1 = \frac{1}{\sqrt{2}}\begin{pmatrix}1 & 1 \\ i & -i\end{pmatrix}, \qquad
@@ -544,7 +558,7 @@ All three statements hold:
 \begin{enumerate}[leftmargin=1.8em]
   \item \textbf{Arbitrary cyclic graph min-cut ceiling.} For every finite \lean{WeightedBoundaryGraph V}, edge bond dimensions $\mathrm{bondDim}(e) \ge 2$ with $w(e) = \log_2\mathrm{bondDim}(e)$ on $E$, $r \notin A$, $d > 0$, and Kraus channels $\Phi : M_d(\C) \to M_{D_A}(\C)$ and $R : M_{D_A}(\C) \to M_d(\C)$ such that $\Phi$ satisfies \lean{FactorsThroughCut} $C_W(U)$ for every $U$ with $r \notin U$ and $A \subseteq U$, equation~\eqref{eq:cyclic-bottleneck} holds.
   \item \textbf{Non-tree witness.} $\neg\,\text{\lean{cycle5Graph.IsTree}}$.
-  \item \textbf{Simultaneous 3-wedge recovery and 2-wedge decoupling.} There exists $C : \text{\lean{CodeIsometry 32 2}}$ such that for every $j \in \mathrm{Fin}\ 5$:
+  \item \textbf{Simultaneous 3-wedge recovery and 2-wedge decoupling.} There exists $C$ of type \lean{CodeIsometry 32 2} such that for every $j \in \mathrm{Fin}\ 5$:
   \begin{enumerate}[label=(\alph*),leftmargin=1.6em]
     \item there exist $s \in \N$ and a recovery channel $R : M_8(\C) \to M_2(\C)$ with
     \[
@@ -613,9 +627,9 @@ where the prefactor (\lean{scramblingPrefactor}) is
 \]
 To contrast unitary scrambling against rank-collapsing dissipative loops, define the $T$-fold channel iteration $\Phi_{\mathrm{step}}^{\circ T}$ (\lean{KrausChannel.iterateComp}). Whenever a single step factors through a collapsed intermediate rank $0 < r_{\mathrm{collapse}} < k$, the bottleneck inequality~\eqref{eq:bottleneck} permanently traps recovery fidelity below $1$ at every loop depth $T + 1 \ge 1$.
 
-\begin{theorem}[Looped Scrambling Contraction and \texttt{RankGuard} Collapse Ceiling; \lean{QIG.looped\_scrambling\_contraction\_and\_rankguard\_collapse}]
+\begin{theorem}[Looped Scrambling Contraction and \texttt{RankGuard} Collapse Ceiling; \lean{QIG.\allowbreak looped\_scrambling\_contraction\_and\_rankguard\_collapse}]
 \label{thm:looped}
-Let $d \ge 2$, $D_{\mathrm{wall}} > 0$, $k > 0$, $\nu : \text{\lean{UnitaryStepEnsemble d}}$ with \lean{HasSecondMomentGap} $\nu\ \lambda_2$, $P_D \in M_{D_{\mathrm{wall}}\times d}(\C)$ with $P_D P_D^\dagger = I_{D_{\mathrm{wall}}}$, $W : \text{\lean{CodeIsometry d k}}$, and $T \in \N$. Then:
+Let $d \ge 2$, $D_{\mathrm{wall}} > 0$, $k > 0$, $\nu$ of type \lean{UnitaryStepEnsemble d} with \lean{HasSecondMomentGap} $\nu\ \lambda_2$, $P_D \in M_{D_{\mathrm{wall}}\times d}(\C)$ with $P_D P_D^\dagger = I_{D_{\mathrm{wall}}}$, $W$ of type \lean{CodeIsometry d k}, and $T \in \N$. Then:
 \begin{enumerate}[leftmargin=1.8em]
   \item For every $X \in M_{d^2}(\C)$, equation~\eqref{eq:loop-contract} holds.
   \item There exist $\nu_2 : \text{\lean{UnitaryStepEnsemble 2}}$ and $\mathrm{gap} \in (0,1)$ with \lean{HasSecondMomentGap} $\nu_2\ \mathrm{gap}$.
@@ -664,7 +678,7 @@ Because the spectral-gap term $C(d, D_{\mathrm{wall}}, k)\,\lambda_2^T$ decays e
 
 \subsection{Artifact, Axiom, and Comparator Audit}
 
-Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f522ad\allowbreak 061b4a3c\allowbreak 78ead48c\allowbreak dd63c94c\allowbreak 2e6c3ac3}. All three suites (\texttt{v0.3} Crofton--AQEC, \texttt{v0.4} Horizon Duality, and \texttt{v0.5} Cyclic Dynamics) are verified by standalone Mathlib-only challenge files containing zero \texttt{sorry}s in definitions/structures, zero banned cheat tokens (\texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, \texttt{skipKernelTC}, \texttt{opaque}, \texttt{admit}), and strict axiom restriction to \lean{[propext, Classical.choice, Quot.sound]}.
+Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f5\allowbreak 22ad\allowbreak 061b\allowbreak 4a3c\allowbreak 78ea\allowbreak d48c\allowbreak dd63\allowbreak c94c\allowbreak 2e6c\allowbreak 3ac3}. All three suites (\texttt{v0.3} Crofton--AQEC, \texttt{v0.4} Horizon Duality, and \texttt{v0.5} Cyclic Dynamics) are verified by standalone Mathlib-only challenge files containing zero \texttt{sorry}s in definitions/structures, zero banned cheat tokens (\texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, \texttt{skipKernelTC}, \texttt{opaque}, \texttt{admit}), and strict axiom restriction to \lean{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering
@@ -690,7 +704,7 @@ Thm. & Lean Identifier (\texttt{QIG.*}) & Source Module (LOC) & Comparator Confi
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:comparison} compares our verified \texttt{v0.3}--\texttt{v0.5} suite directly against the audited top-down Lean~4.35.0 formalization \texttt{gbdl/ds-frontier}~\cite{DeLucaSilversteinTorroba2026}. In \lean{ChallengeHorizonDuality.lean} (531~lines), only five pure plumbing lemmas precede the four flagship \texttt{sorry} statements; in \lean{ChallengeCyclicDynamics.lean} (631~lines), ten pure well-typedness and plumbing lemmas (\lean{cycle5\_irrefl}, \lean{fiveQubitBit\_inj}, \lean{pack2Bits\_inj}, \lean{shift5\_cover}, \lean{pack3Bits\_inj}, \lean{fiveQubit\_eq\_of\_shift5\_bits}, \lean{regionDimWithList\_eq\_listProd}, \lean{kronFin\_conjTranspose}, \lean{kronFin\_mul}, \lean{kronFin\_one}) precede the three flagship \texttt{sorry} statements, while substantive witnesses (\lean{clifford1TwoDesign}, \lean{ghz3Reduced}, \lean{pentagonCode513}, \lean{lazyCliffordStep}) remain strictly inside \lean{QIG/} via existential quantification.
+Table~\ref{tab:comparison} compares our verified \texttt{v0.3}--\texttt{v0.5} suite directly against the audited top-down Lean~4.35.0 formalization \texttt{gbdl/ds-frontier}~\cite{DeLucaSilversteinTorroba2026}. In \lean{ChallengeHorizonDuality.lean} (531~lines), only five pure plumbing lemmas precede the four flagship \texttt{sorry} statements; in \lean{ChallengeCyclicDynamics.lean} (631~lines), ten pure well-typedness and plumbing lemmas (\lean{cycle5\_irrefl}, \lean{fiveQubitBit\_inj}, \lean{pack2Bits\_inj}, \lean{shift5\_cover}, \lean{pack3Bits\_inj}, \lean{fiveQubit\_eq\_of\_shift5\_bits}, \lean{regionDimWithList\_eq\_listProd}, \lean{kronFin\_conjTranspose}, \lean{kronFin\_mul}, \lean{kronFin\_one}) precede the three flagship \texttt{sorry} statements, while substantive witnesses (\lean{clifford1\allowbreak TwoDesign}, \lean{ghz3\allowbreak Reduced}, \lean{pentagon\allowbreak Code513}, \lean{lazy\allowbreak CliffordStep}) remain strictly inside \lean{QIG/} via existential quantification.
 
 \begin{table}[ht]
 \centering
@@ -708,7 +722,7 @@ Suite LOC & 15{,}541 total (143 files) & 11{,}054 across \texttt{v0.3}--\texttt{
 \texttt{MeasureTheory} imports & 5 direct imports, 17 \texttt{open MeasureTheory} lines (for $\mathrm{CS} = -1/3$ integrals) & 0 transitive imports in \lean{ChallengeCroftonAQEC}, \lean{ChallengeHorizonDuality} (0/4{,}580), \lean{ChallengeCyclicDynamics} (0/4{,}163), \lean{WeylHeisenbergCocycle} (0/4{,}556), and \lean{OverlappingWedges} (0/4{,}587) \\
 Comparator status & --- (13 \texttt{\#print axioms} reports) & \lean{crofton\_aqec}: \texttt{accepted} (1:12.13, 795-line Challenge); \lean{horizon\_duality}: \texttt{accepted} (2:05.61, 531-line Challenge); \lean{cyclic\_dynamics}: \texttt{accepted} (1:08.47, 631-line Challenge; 0 diffs / 164 constants incl.\ \texttt{.olean.private}) \\
 Kernel replay & Standard Lean build & \texttt{leanchecker} PASS on \texttt{v0.4} (4/4) and \texttt{v0.5} (\lean{OverlappingWedges} 19.8s, \lean{LoopedScrambling} 15.9s, \lean{SolutionCyclicDynamics} 15.2s) \\
-Uninterpreted physical hypotheses & \lean{compatible\_wall} retains \lean{product}, \lean{whitney}, and \lean{torusFormula}; \texttt{Sector.md} checks $E_8$ embedding outside Lean & None in Lean types; all hypotheses are pure finite-dimensional linear algebra, combinatorics, or CPTP channel axioms \\
+External model assumptions & \lean{compatible\_wall} packages continuum/bundle inputs (\lean{product}, \lean{whitney}, \lean{torusFormula}) as explicit theorem hypotheses; \texttt{Sector.md} records the $E_8$ branching check in companion notes & Self-contained finite-dimensional algebraic, combinatorial, and CPTP channel hypotheses (no continuum gravity or bundle inputs) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -726,7 +740,7 @@ lake build QIG ChallengeCyclicDynamics SolutionCyclicDynamics
 lake comparator --inadvisably-no-sandbox \
   --config comparator_cyclic_dynamics.json --json
 \end{verbatim}}
-All three comparator runs complete with \texttt{"judgement": "accepted"}, warning-free \texttt{build\_solution} (\texttt{6278}, \texttt{6310}, and \texttt{6314} jobs respectively), and \texttt{build\_challenge} emitting only the intentional \texttt{sorry} warnings on the flagship statements.
+All three comparator runs complete with \texttt{"judgement": "accepted"}, warning-free \lean{build\_solution} (\texttt{6278}, \texttt{6310}, and \texttt{6314} jobs respectively), and \lean{build\_challenge} emitting only the intentional \texttt{sorry} warnings on the flagship statements.
 
 \subsection{Remaining Open Bottom-Up Problems}
 
