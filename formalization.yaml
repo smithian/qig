@@ -6,12 +6,14 @@ project:
   description: >-
     Standalone Mathlib-only Lean 4.37.0 formalization of finite-dimensional quantum information
     theory (complex matrices `Matrix n n ℂ` over `[Fintype n] [DecidableEq n]`, built natively
-    on Lean's module system). The Palomar v0.4 challenge interface (`v0.2.0`) centers on three
+    on Lean's module system). The Palomar v0.4 challenge interface (`v0.2.1`) centers on three
     landmark quantum entropy theorems proved via the Petz–Nielsen / Effros relative-modular-operator
     route and Hermitian continuous functional calculus (`cfc`, natural logarithms in nats):
     (1) the Lindblad–Uhlmann data-processing inequality `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)` for every
     finite trace-preserving Kraus channel `Φ` and positive-definite `ρ, σ` with `(Φ.apply σ).PosDef`
-    (allowing rank-deficient `Φ.apply ρ`), (2) joint convexity of Umegaki quantum relative entropy
+    (which together imply `(Φ.apply ρ).PosDef`, so both inputs and both outputs are positive
+    definite; the proof uses an isotropic depolarizing limit as an internal step), (2) joint
+    convexity of Umegaki quantum relative entropy
     `D(∑ k, w k • ρ k ‖ ∑ k, w k • σ k) ≤ ∑ k, w k * D(ρ k ‖ σ k)` for probability distributions
     `w` and positive-definite families `ρ, σ`, and (3) Lieb–Ruskai strong subadditivity of von
     Neumann entropy `S(ρ_{ABC}) + S(ρ_B) ≤ S(ρ_{AB}) + S(ρ_{BC})` for every tripartite density
@@ -59,7 +61,7 @@ sources:
     type: "paper"
     location: "Theorem 1 and Theorem 2 (monotonicity and joint convexity of relative entropy)"
     relationship: "formalizes"
-    note: "Formalized over finite-dimensional `Matrix _ _ ℂ` for finite trace-preserving `KrausChannel` maps with `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (allowing rank-deficient `Φ.apply ρ`)."
+    note: "Formalized over finite-dimensional `Matrix _ _ ℂ` for finite trace-preserving `KrausChannel` maps with `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (which together imply `(Φ.apply ρ).PosDef`, so both channel inputs and both channel outputs are positive definite; an isotropic depolarizing limit is used as an internal step in the proof)."
   - title: "Relative Entropy and the Wigner-Yanase-Dyson-Lieb Concavity in an Interpolation Theory"
     authors:
       - "Armin Uhlmann"
@@ -192,7 +194,7 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
-      note: "Lindblad–Uhlmann data-processing inequality `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)` for finite Kraus channels under `[Nonempty n] [Nonempty m]`, `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (allowing rank-deficient `Φ.apply ρ`); proved in `QIG/QuantumEntropyDPI.lean` and re-exported by `Solution.lean`."
+      note: "Lindblad–Uhlmann data-processing inequality `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)` for finite Kraus channels under `[Nonempty n] [Nonempty m]`, `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (which together imply `(Φ.apply ρ).PosDef`, so both inputs and both outputs are positive definite); proved via an isotropic depolarizing limit step in `QIG/QuantumEntropyDPI.lean` and re-exported by `Solution.lean`."
     - declaration: "QIG.joint_convexity_quantumRelativeEntropy"
       file: "QIG/QuantumEntropyDPI.lean"
       sorry_count: 0
@@ -219,9 +221,11 @@ automation:
         audit script/CI scaffolding under human direction and mandatory kernel replay
         (0 sorry, 0 custom axioms).
   notes: >-
-    Every Lean proof obligation in QIG/ and Solution.lean is verified directly by the Lean
-    4.37.0 kernel, replayed via `lake env leanchecker`, matched against Challenge.lean via
-    `lake comparator`, and audited via `#print axioms`.
+    All 188 declarations across QIG/ and Solution.lean are verified directly by the Lean
+    4.37.0 kernel, replayed via `lake env leanchecker`, and audited via `#print axioms`
+    (`./scripts/audit_axioms.sh`). Separately, `lake comparator --config comparator.json`
+    matches only the three selected entropy theorems in `comparator.json` against
+    `Challenge.lean`.
 
 fidelity:
   divergences: >-
@@ -231,9 +235,11 @@ fidelity:
     via Mathlib's Hermitian continuous functional calculus (`cfc`), with `0 * Real.log 0 = 0`
     matching Lean's convention `Real.log 0 = 0`. In
     `data_processing_inequality_quantumRelativeEntropy`, `ρ`, `σ`, and `Φ.apply σ` are assumed
-    positive definite (`Matrix.PosDef`), while `Φ.apply ρ` may be rank-deficient (handled via
-    isotropic depolarizing regularization as `δ → 0⁺`); extended-real (`EReal`) relative
-    entropy for singular `σ` with `supp ρ ⊈ supp σ` is not formalized. In
+    positive definite (`Matrix.PosDef`). Because `ker (Φ.apply A) = ⋂ k, ker (Φ.K k)ᴴ` for any
+    positive-definite `A`, these hypotheses force `Φ.apply ρ` to be positive definite as well
+    (full-rank inputs and full-rank outputs); the isotropic depolarizing limit (`δ → 0⁺`) is an
+    internal step in the proof rather than an extension to rank-deficient outputs. Extended-real
+    (`EReal`) relative entropy for singular `σ` with `supp ρ ⊈ supp σ` is not formalized. In
     `joint_convexity_quantumRelativeEntropy`, each component `ρ k` and `σ k` is assumed
     positive definite. `strong_subadditivity_vonNeumannEntropy` holds unconditionally for all
     tripartite `DensityMatrix (A × B × C)` (including rank-deficient and pure states), with
@@ -249,9 +255,11 @@ review:
   reviewers:
     - "Ian W. Smith"
   notes: >-
-    Zero-trust verification suite (`./scripts/audit_axioms.sh`, `lake comparator`,
-    `lake env leanchecker`, and `#print axioms`) plus human review of Challenge.lean,
-    comparator.json, and formalization.yaml prior to submission.
+    Zero-trust verification suite (`./scripts/audit_axioms.sh` running `lake env leanchecker`
+    and `#print axioms` across all 188 declarations in QIG/ and Solution.lean, plus
+    `lake comparator` checking the three selected theorems in comparator.json against
+    Challenge.lean) and human review of Challenge.lean, comparator.json, and
+    formalization.yaml prior to submission.
 
 alignment:
   namespace: "QIG"

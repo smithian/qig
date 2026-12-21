@@ -3,7 +3,7 @@ module
 public import QIG
 
 /-!
-# QIG Solution Proof Bridge (`v0.2.0`)
+# QIG Solution Proof Bridge (`v0.2.1`)
 
 Re-exports the standalone `QIG` library discharging all three flagship quantum-entropy
 declarations in `Challenge.lean` (`QIG.data_processing_inequality_quantumRelativeEntropy`,

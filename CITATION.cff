@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-version: "0.2.0"
+version: "0.2.1"
 message: "If you use this software, please cite it as below."
 title: "QIG: Formalized Finite-Dimensional Quantum Information Theory in Lean 4"
 authors:

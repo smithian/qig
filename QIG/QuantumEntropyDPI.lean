@@ -16,8 +16,8 @@ Phase 4 landmark theorems of finite-dimensional quantum information theory built
 3. **Lindblad–Uhlmann Data-Processing Inequality**
    (`data_processing_inequality_quantumRelativeEntropy`):
    `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)` for every `KrausChannel` `Φ` and positive-definite `ρ, σ`
-   with `(Φ.apply σ).PosDef` (extending to rank-deficient `Φ.apply ρ` via isotropic
-   depolarizing mixtures as `δ → 0⁺`), plus **Klein's inequality**
+   with `(Φ.apply σ).PosDef` (which together imply `(Φ.apply ρ).PosDef`, proved using an
+   isotropic depolarizing mixture limit as `δ → 0⁺` as a proof step), plus **Klein's inequality**
    (`quantumRelativeEntropy_nonneg`).
 4. **Joint Convexity of Quantum Relative Entropy**
    (`joint_convexity_quantumRelativeEntropy`):
@@ -780,7 +780,8 @@ theorem depolarizeMix_apply
 
 /-- **Theorem 1 (Lindblad–Uhlmann Data-Processing Inequality):**
 For every finite trace-preserving Kraus channel `Φ` and positive-definite operators `ρ, σ`
-such that `Φ(σ)` is positive definite (without requiring `Φ(ρ)` to be positive definite),
+such that `Φ(σ)` is positive definite (which together imply `Φ(ρ)` is positive definite as well;
+proved via an isotropic depolarizing limit as `δ → 0⁺`),
 `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)`. -/
 theorem data_processing_inequality_quantumRelativeEntropy
     {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]

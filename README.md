@@ -4,11 +4,11 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 
 ## Repository Layout
 
-- `Challenge.lean` — Self-contained Mathlib-only Palomar v0.4 challenge interface (`v0.2.0`) stating the 3 landmark quantum entropy theorems (`< 120` lines, `0` unused definitions, `0` `sorry`s in definitions).
+- `Challenge.lean` — Self-contained Mathlib-only Palomar v0.4 challenge interface (`v0.2.1`) stating the 3 landmark quantum entropy theorems (`< 120` lines, `0` unused definitions, `0` `sorry`s in definitions).
 - `Solution.lean` — Proof bridge re-exporting `QIG` and discharging all 3 flagship declarations in `Challenge.lean` with `0 sorry`s.
 - `comparator.json` — Palomar Comparator configuration comparing the 3 flagship theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
 - `formalization.yaml` — Palomar `v0.4` metadata manifest with canonical literature citations and alignment table.
-- `CITATION.cff` — Software citation metadata (`v0.2.0`, Apache-2.0).
+- `CITATION.cff` — Software citation metadata (`v0.2.1`, Apache-2.0).
 - `QIG.lean` — Root library module exporting all 10 Phase 1–4 modules.
 - `QIG/PartialTrace.lean` — `DensityMatrix`, bipartite partial traces (`partialTraceRight` / `partialTraceLeft`), positivity/trace/Hermiticity preservation, Kronecker factorization, and product vs. Bell state separation witnesses.
 - `QIG/ChoiKraus.lean` — `KrausChannel`, CPTP density-matrix evolution, the Choi-Jamiołkowski matrix, Kraus-Choi factorization and rank inequality, and the full-rank completely depolarizing channel witness.
@@ -27,7 +27,7 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 ## Flagship Theorems (`comparator.json`)
 
 1. **`QIG.data_processing_inequality_quantumRelativeEntropy`** (Lindblad 1975, Uhlmann 1977; Petz–Nielsen proof route):
-   For every finite trace-preserving `KrausChannel n m r` (`[Nonempty n] [Nonempty m]`) and positive-definite operators `ρ, σ : Matrix n n ℂ` such that `(Φ.apply σ).PosDef` (without requiring `(Φ.apply ρ).PosDef`),
+   For every finite trace-preserving `KrausChannel n m r` (`[Nonempty n] [Nonempty m]`) and positive-definite operators `ρ, σ : Matrix n n ℂ` such that `(Φ.apply σ).PosDef` (which together imply `(Φ.apply ρ).PosDef`, so both inputs and both outputs are positive definite),
    `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)`.
 2. **`QIG.joint_convexity_quantumRelativeEntropy`** (Lieb 1973, Lindblad 1975, Uhlmann 1977):
    For any finite probability distribution `w : Fin s → ℝ` (`0 ≤ w k`, `∑ k, w k = 1`) and positive-definite families `ρ, σ : Fin s → Matrix n n ℂ` (`[Nonempty n]`),
@@ -42,7 +42,7 @@ All theorems are stated over **finite-dimensional complex matrix algebras** (`Ma
 
 - **Entropy Units:** `vonNeumannEntropy` and `quantumRelativeEntropy` use **natural logarithms (`Real.log`, nats)** via Mathlib's Hermitian continuous functional calculus (`cfc`), with `0 * log 0 = 0` matching Lean's `Real.log 0 = 0`.
 - **Positivity Hypotheses in Phase 4:**
-  - `data_processing_inequality_quantumRelativeEntropy`: requires `[Nonempty n] [Nonempty m]`, `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (allows rank-deficient `Φ.apply ρ` via isotropic depolarizing regularization as `δ → 0⁺`). Does not handle singular `σ` / support-inclusion `supp ρ ⊆ supp σ` via `∞` in `EReal`.
+  - `data_processing_inequality_quantumRelativeEntropy`: requires `[Nonempty n] [Nonempty m]`, `ρ.PosDef`, `σ.PosDef`, and `(Φ.apply σ).PosDef` (since `ker (Φ.apply ρ) = ⋂ k, ker (Φ.K k)ᴴ = ker (Φ.apply σ)` for positive-definite `ρ, σ`, these hypotheses force `(Φ.apply ρ).PosDef` as well, so both channel inputs and both channel outputs have full rank; the isotropic depolarizing limit `δ → 0⁺` is an internal step in the proof). Does not handle singular `σ` / support-inclusion `supp ρ ⊆ supp σ` via `∞` in `EReal`.
   - `joint_convexity_quantumRelativeEntropy`: requires `[Nonempty n]`, `∀ k, (ρ k).PosDef`, and `∀ k, (σ k).PosDef`.
   - `strong_subadditivity_vonNeumannEntropy`: holds unconditionally for **all** `ρ : DensityMatrix (A × B × C)` (no `PosDef` or `[Nonempty _]` assumption needed; `Nonempty (A × B × C)` is derived from `ρ.trace_eq_one`, and rank-deficient/pure states are handled by isotropic regularization `δ → 0⁺`).
 - **Companion Modules (Phases 1–3, outside `comparator.json`):** Perturbation bounds in `QIG.PurityEntanglementBound`, `QIG.BondDimensionFloor`, and `QIG.ChannelFidelity` use the **Frobenius norm (`frobNorm`)** and **Rényi-2 purity `Re Tr(ρ^2)`**. `QIG.PartialTransposePPT` proves PPT necessity and the `p < d / (d + 1)` non-separability half for isotropic states (not `2×2`/`2×3` PPT sufficiency or separability for `p ≥ d / (d + 1)`). `QIG.BondDimensionFloor` models bipartite bond-cut matrix factorizations (`Ψ = A * B` across `Fin D`). `QIG.KnillLaflammeQEC` formalizes exact subspace quantum error correction (`P * ρ * P = ρ → R.apply (E.apply ρ) = ρ`) and the 3-qubit single-bit-flip repetition code on `Fin 8`.

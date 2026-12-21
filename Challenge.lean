@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Complex.Basic
 
 /-!
-# QIG Challenge Statement (`v0.2.0`)
+# QIG Challenge Statement (`v0.2.1`)
 
 Self-contained Mathlib-only Palomar v0.4 challenge interface stating three landmark theorems of
 finite-dimensional quantum entropy theory over complex matrices (`Matrix n n ℂ`,
@@ -17,7 +17,7 @@ finite-dimensional quantum entropy theory over complex matrices (`Matrix n n ℂ
 1. **Lindblad–Uhlmann Data-Processing Inequality**
    (`QIG.data_processing_inequality_quantumRelativeEntropy`):
    `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)` for any finite trace-preserving Kraus channel `Φ` and
-   positive-definite operators `ρ, σ` with `(Φ.apply σ).PosDef` (allowing rank-deficient `Φ(ρ)`).
+   positive-definite operators `ρ, σ` with `(Φ.apply σ).PosDef` (which together imply `(Φ.apply ρ).PosDef`, so both inputs and outputs are positive definite).
 2. **Joint Convexity of Quantum Relative Entropy**
    (`QIG.joint_convexity_quantumRelativeEntropy`):
    `D(∑ k, w k • ρ k ‖ ∑ k, w k • σ k) ≤ ∑ k, w k * D(ρ k ‖ σ k)` for any probability
@@ -86,7 +86,7 @@ def quantumRelativeEntropy {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Theorem 1 (Lindblad–Uhlmann Data-Processing Inequality):**
 For every finite trace-preserving Kraus channel `Φ` and positive-definite operators `ρ, σ`
-such that `Φ(σ)` is positive definite (without requiring `Φ(ρ)` to be positive definite),
+such that `Φ(σ)` is positive definite (which together imply `Φ(ρ)` is positive definite as well, since both outputs share kernel `⋂ k, ker (Φ.K k)ᴴ`),
 `D(Φ(ρ) ‖ Φ(σ)) ≤ D(ρ ‖ σ)`. -/
 theorem data_processing_inequality_quantumRelativeEntropy
     {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
