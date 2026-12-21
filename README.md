@@ -9,7 +9,7 @@ Standalone, `Mathlib`-only, Apache-2.0 Lean 4.37.0 repository formalizing finite
 - `comparator.json` — Palomar Comparator configuration comparing the 3 flagship theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
 - `formalization.yaml` — Palomar `v0.4` metadata manifest with canonical literature citations and alignment table.
 - `CITATION.cff` — Software citation metadata (`v0.2.1`, Apache-2.0).
-- `QIG.lean` — Root library module exporting all 10 Phase 1–4 (`v0.2.1`) modules plus the 4 `feat/v0.3-crofton-aqec` modules (`QIG.ApproximateQEC`, `QIG.Kinematic.CroftonTree`, `QIG.Kinematic.EntropyCone`, `QIG.AQEC.TreeCapacityDuality`).
+- `QIG.lean` — Root library module exporting all 10 Phase 1–4 (`v0.2.1`) modules, the 4 `feat/v0.3-crofton-aqec` modules (`QIG.ApproximateQEC`, `QIG.Kinematic.CroftonTree`, `QIG.Kinematic.EntropyCone`, `QIG.AQEC.TreeCapacityDuality`), and the 3 `feat/v0.4-horizon-duality` modules (`QIG.Wall.WeylHeisenbergCocycle`, `QIG.Kinematic.ClosedHorizonGraph`, `QIG.AQEC.NonIsometricSubspaceQEC`).
 - `ChallengeCroftonAQEC.lean` — Self-contained Mathlib-only Comparator challenge interface (`795` lines, `0` `MeasureTheory` imports, `0` `sorry`s in definitions) for the 3 flagship Crofton–AQEC theorems on `feat/v0.3-crofton-aqec`.
 - `SolutionCroftonAQEC.lean` — Proof bridge re-exporting `QIG` and discharging all 3 flagship declarations in `ChallengeCroftonAQEC.lean` with `0 sorry`s.
 - `comparator_crofton_aqec.json` — Comparator configuration comparing the 3 flagship Crofton–AQEC theorems with axioms restricted to `["propext", "Quot.sound", "Classical.choice"]`.
@@ -109,6 +109,37 @@ lake comparator --inadvisably-no-sandbox --config comparator_crofton_aqec.json -
 ```
 
 For the planned next stage (closed-horizon double-trees, Weyl–Heisenberg wall cocycles, and finite 2-design non-isometric subspace QEC, audited against `gbdl/ds-frontier` / `arXiv:2612.30255`), see [docs/ROADMAP_v0.4.md](docs/ROADMAP_v0.4.md).
+
+## Two-Scale Horizon Duality Suite (`feat/v0.4-horizon-duality`)
+
+This branch builds on `feat/v0.3-crofton-aqec` (`705e3f2`) without modifying `main`, tags `v0.1.0`–`v0.2.1`, or the existing root comparator bundles (`Challenge.lean` / `Solution.lean` / `comparator.json` and `ChallengeCroftonAQEC.lean` / `SolutionCroftonAQEC.lean` / `comparator_crofton_aqec.json`). It implements all three pillars of [docs/ROADMAP_v0.4.md](docs/ROADMAP_v0.4.md) with a dedicated Comparator bundle.
+
+### Modules & Comparator Bundle
+
+- `QIG/Wall/WeylHeisenbergCocycle.lean` (`581` lines, **`0` `MeasureTheory` transitive imports**) — Qudit clock-and-shift operators (`rootOfUnity`, `weylClock`, `weylShift`), exact projective commutator `D_d S_d D_dᴴ S_dᴴ = ω_d I`, single-sector obstruction, projective irrep dimension floor (`d ∣ N` and `d ≤ N`), cross-sector cocycle cancellation (`D_d ⊗ D_dᴴ`, `S_d ⊗ S_d` fixing `bellVec d`), concrete `d = 3` `e6Branch27Action` `(SU(3)_m × E_6)/ℤ_3` witness, algebraic rank-1 projector Berry commutator identity, and discrete Bargmann loop gauge invariance.
+- `QIG/Kinematic/ClosedHorizonGraph.lean` (`289` lines) — `GluedBondTree` gluing two internal, expanding, duplicate-free `BondTree` halves across matched wall dimension `wallDim`, observer-patch bottleneck ceiling `F_e ≤ (min (min (south.rootCutDim A) wallDim) (north.rootCutDim B) / d_S)^2`, pure 3-way closed-partition vanishing `I₃ = 0`, bulk-saturated sign flip `I₃ = S_R > 0`, and the concrete 3-qubit reduced GHZ witness `ghz3Reduced` (`(1/2)(|000⟩⟨000| + |111⟩⟨111|)`) with `quantumTripartiteInfo = Real.log 2 > 0`.
+- `QIG/AQEC/NonIsometricSubspaceQEC.lean` (`1024` lines) — Finite `UnitaryTwoDesign d` (zero Haar `MeasureTheory`), concrete 12-element single-qubit Clifford 2-design witness `clifford1TwoDesign`, exact rational Weingarten subspace decoupling identity `k (d - D_wall) (d k - 1) / (D_wall (d^2 - 1)) < k^2 / D_wall`, zero-post-selection polar isometry + leakage-completed CPTP encoding/recovery into `Fin D_wall ⊕ Fin k`, and the coupled flagship `horizon_global_vs_eft_duality` theorem.
+- `ChallengeHorizonDuality.lean` (`531` lines, Mathlib-only, **`0` `MeasureTheory` transitive imports** out of `4580` modules, `5` pure plumbing lemmas, `0` `sorry`s in definitions), `SolutionHorizonDuality.lean` (`18` lines), and `comparator_horizon_duality.json` — Comparator bundle comparing the 4 flagship theorems below (`permitted_axioms: ["propext", "Quot.sound", "Classical.choice"]`, `"judgement": "accepted"` in `2:05.61`).
+
+### Flagship Theorems (`comparator_horizon_duality.json`)
+
+1. **`QIG.weyl_heisenberg_wall_cocycle_obstruction_and_cancellation`** — For `2 ≤ d` and `0 < N`: qudit Weyl–Heisenberg commutation, trivial `+1` joint invariant subspace under non-trivial phase `ω_d ≠ 1`, dimension floor `d ≤ N` for unitary pairs satisfying `U V = ω_d V U`, cross-sector cocycle cancellation on `Fin d × Fin d`, the concrete `d = 3` `e6Branch27Action` cancellation identity, and the algebraic rank-1 projector commutator trace `Tr(P [dP_u, dP_v]) = dn_uᴴ dn_v - dn_vᴴ dn_u`.
+2. **`QIG.closed_horizon_bottleneck_and_entropy_cone_flip`** — `GluedBondTree` observer-patch bottleneck ceiling across `(south.rootCutDim A, wallDim, north.rootCutDim B)`, pure 3-way closed-partition vanishing `I₃ = 0`, bulk-saturated sign flip `I₃ = S_R > 0`, and existence of the 3-qubit diagonal density matrix `ρ = (1/2)(|000⟩⟨000| + |111⟩⟨111|)` satisfying `quantumTripartiteInfo ρ = Real.log 2 > 0`.
+3. **`QIG.twoDesign_subspace_decoupling_and_clifford_witness`** — Exact Weingarten 2-design decoupling identity `∑ i, w i * frobNormSq ((V i * W)ᴴ (V i * W) - 1) = k (d - D_wall) (d k - 1) / (D_wall (d^2 - 1))`, uniform-in-`d` upper bound `< k^2 / D_wall`, and existence of a 12-element single-qubit unitary 2-design (`∃ D₂ : UnitaryTwoDesign 2, D₂.m = 12`).
+4. **`QIG.horizon_global_vs_eft_duality`** — On any `GluedBondTree` with `G.wallDim < d` (`2 ≤ d`), every South-to-North CPTP channel factoring through `G.wallDim` obeys `F_e^global ≤ (G.wallDim / d)^2 < 1` and every linear horizon map `V : Fin G.wallDim ← Fin d` has a nonzero kernel vector; simultaneously, for every `UnitaryTwoDesign d`, co-isometric projection `P_D`, and EFT isometry `W : CodeIsometry d k` with `1 ≤ k` and `k^2 ≤ G.wallDim`, there exist a deterministic index `i_star : Fin D.m` and genuine trace-preserving leakage-completed channels `Φ_EFT : KrausChannel (Fin k) (Fin G.wallDim ⊕ Fin k) 2`, `R_EFT : KrausChannel (Fin G.wallDim ⊕ Fin k) (Fin k) ((G.wallDim + 1) + k)` achieving `frobNorm (Aᴴ A - 1) ≤ δ`, `(1 - δ) / (1 + δ) ≤ F_e^EFT`, and `1 - 2 k / √G.wallDim < F_e^EFT` uniformly in `d`.
+
+### Physical Motivation vs. Literal Lean 4 Scope (`v0.4.0`)
+
+- **Motivation (informal):** Offers a bottom-up finite-dimensional quantum-information counterpart to walled de Sitter constructions (`arXiv:2612.30255`) and non-isometric horizon holography (Akers–Engelhardt–Harlow–Penington–Vardhan), showing how cross-sector central-phase cancellation enforces nontrivial wall rank, how bulk-saturated closed horizons flip `I₃` positive, and how low-energy EFT subspaces survive in CPTP form well past the global cut-capacity ceiling.
+- **Literal Lean 4 scope:** Pure finite-dimensional complex matrix algebra, finite probability ensembles (`UnitaryTwoDesign`), inductive `BondTree`/`GluedBondTree` channel factorizations, `vonNeumannEntropy` on `Fin 2 × Fin 2 × Fin 2`, and leakage-completed `KrausChannel`s into `Fin G.wallDim ⊕ Fin k`.
+- **Explicit non-claims:** This branch does **not** formalize continuum de Sitter or 11D M-theory compactifications, `E_8` / exceptional Lie-group differential geometry or Chern–Simons integrals, Haar `MeasureTheory` on `U(d)`, or Bures-distance / diamond-norm minimax QEC duality.
+
+### Verify the Horizon Duality Comparator Bundle
+
+```bash
+lake build QIG ChallengeHorizonDuality SolutionHorizonDuality
+lake comparator --inadvisably-no-sandbox --config comparator_horizon_duality.json --json
+```
 
 ## Build, Audit & Comparator Verification
 

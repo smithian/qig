@@ -1,0 +1,15 @@
+{
+  "challenge_module": "ChallengeHorizonDuality",
+  "solution_module": "SolutionHorizonDuality",
+  "theorem_names": [
+    "QIG.weyl_heisenberg_wall_cocycle_obstruction_and_cancellation",
+    "QIG.closed_horizon_bottleneck_and_entropy_cone_flip",
+    "QIG.twoDesign_subspace_decoupling_and_clifford_witness",
+    "QIG.horizon_global_vs_eft_duality"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

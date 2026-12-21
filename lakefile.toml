@@ -25,3 +25,9 @@ name = "ChallengeCroftonAQEC"
 
 [[lean_lib]]
 name = "SolutionCroftonAQEC"
+
+[[lean_lib]]
+name = "ChallengeHorizonDuality"
+
+[[lean_lib]]
+name = "SolutionHorizonDuality"

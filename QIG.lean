@@ -14,3 +14,6 @@ public import QIG.ApproximateQEC
 public import QIG.Kinematic.CroftonTree
 public import QIG.Kinematic.EntropyCone
 public import QIG.AQEC.TreeCapacityDuality
+public import QIG.Wall.WeylHeisenbergCocycle
+public import QIG.Kinematic.ClosedHorizonGraph
+public import QIG.AQEC.NonIsometricSubspaceQEC
