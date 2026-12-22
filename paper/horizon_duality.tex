@@ -40,7 +40,7 @@
 \newcommand{\AuthorORCID}{}     % Optional: e.g. 0000-0000-0000-0000
 \newcommand{\QIGRepoURL}{https://github.com/smithian/qig}
 \newcommand{\QIGBranch}{feat/v0.5-hardened}
-\newcommand{\QIGCommit}{1e486db}
+\newcommand{\QIGCommit}{70c0558}
 \newcommand{\ZenodoDOI}{}       % Optional: e.g. 10.5281/zenodo.XXXXXXX
 
 % Compact upright macros for Lean identifiers and QI operators
@@ -75,11 +75,11 @@ in Lean 4}}
 \maketitle
 
 \begin{abstract}
-We present a self-contained, machine-checked Lean~4.37.0 (Mathlib-only) formalization of discrete holographic cut geometry, projective Weyl--Heisenberg cocycles, stitched boundaryless double-tree graphs, pinned trace-completed encoding channels, finite unitary 2-design subspace decoupling, cyclic CP-to-CPTP cut regauging, overlapping-wedge error correction, and conditional looped scrambling dynamics, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026}. All ten headline theorems across three standalone Mathlib-only comparator bundles (\lean{ChallengeCroftonAQEC}, \lean{ChallengeHorizonDuality}, and \lean{ChallengeCyclicDynamics}) are proved with zero \texttt{sorry}s in \lean{QIG/} and \lean{Solution*}, zero banned cheat tokens, zero \texttt{MeasureTheory} transitive imports in all three challenge interfaces as well as \lean{WeylHeisenbergCocycle}, \lean{CroftonTree}, \lean{EntropyCone}, and \lean{TreeCapacityDuality}, 24/24 sequential \lean{leanchecker} passes, 205/205 kernel \lean{\#print axioms} checks restricted to \lean{[propext, Classical.choice, Quot.sound]}, and \texttt{"judgement": "accepted"} across all three \lean{lake comparator} configurations.
+We present a machine-checked Lean~4.37.0 (Mathlib) formalization of finite-dimensional quantum-channel capacity bounds, tree min-cut dualities, projective Weyl--Heisenberg cocycles, stitched boundaryless double-tree graphs, pinned trace-completed encoding channels, finite unitary 2-design subspace decoupling, cyclic CP-to-CPTP cut regauging, overlapping-wedge error correction, and conditional looped scrambling dynamics, extending the \texttt{smithian/qig} library~\cite{SmithQIG2026} under standard Lean axioms.
 
-Concretely, the formalization establishes: (1)~on finite weighted trees, zero-$\delta$ four-point hyperbolicity of the discrete Crofton distance, exact separation duality for both unrooted boundary min-cuts and rooted bulk-to-region min-cuts (distinguished via a cherry-tree counterexample), and monogamy of mutual information ($I_3 \le 0$) via 1-Lipschitz Boolean contractions; (2)~a sharp capacity-saturation phase transition on bond-weighted trees at $d = D_{\mathrm{cut}}$, contrasting constructive exact isometric recovery ($F_e = 1$) below threshold with the universal Schumacher bottleneck ceiling $F_e \le (D_{\mathrm{cut}}/d)^2$, CPTP attainment, an unconditional Frobenius approximate Knill--Laflamme floor $\varepsilon \ge (d - D_{\mathrm{cut}})/(2\sqrt{d})$, and a concrete $q=2, R=2, m=2, d=4, D_A=4, D_{\mathrm{cut}}=2$ internal-bottleneck witness; (3)~qudit Weyl--Heisenberg commutation, the exact projective irrep divisibility floor $d \mid N$, and cross-sector $\Z_d$ cocycle cancellation; (4)~a genuine stitched boundaryless \lean{GluedBondTree.toWeightedGraph} (\lean{leaves = $\emptyset$}, cyclic witness \lean{$\neg$IsTree}), its South-to-North \lean{bulkToRegionMinCut} upper bound, and its CPTP bottleneck ceiling; (5)~a standalone pinned \lean{Fin $D_{\mathrm{wall}}$} trace-completed Kraus encoder (zero auxiliary \lean{Fin $k$} register) with polar-isometry recovery attaining $(1-\delta)/(1+\delta) \le F_e$; (6)~exact rational Weingarten 2-design decoupling $\frac{k(d - D_{\mathrm{wall}})(dk - 1)}{D_{\mathrm{wall}}(d^2 - 1)} < \frac{k^2}{D_{\mathrm{wall}}}$, the explicit $64 \times 504 = 32{,}256$-element 3-qubit unitary 2-design \lean{pauliSL2F8TwoDesign} ($\mathrm{Pauli}_3 \cdot \mathrm{SL}(2,\mathbb{F}_8) = \mathrm{Pauli}_3 \cdot C_9 \cdot C_7 \cdot U$), and a concrete overcomplete $(d, D_{\mathrm{wall}}, k, M) = (8, 7, 2, 4)$ witness ($\delta = 8/15$, $F_e \ge 7/23$); (7)~CP-to-CPTP cut regauging, a max-flow-free cyclic \lean{bulkToRegionMinCut} bottleneck instantiated on the cyclic 5-wheel graph \lean{wheel5Graph} ($d = 64 > 32$, $F_e \le 1/4$), and independently the cyclic $[[5,1,3]]$ Laflamme perfect code~\cite{Laflamme1996} across all five overlapping 3-qubit wedges and 2-qubit overlaps; and (8)~conditional depth-$T$ second-moment contraction and simultaneous $M$-subspace distortion, with the concrete non-2-design gapped $\{I, H, S, S^\dagger\}$ witness ($\lambda_2 = 7/8 < 1$).
+Concretely, the formalization proves: (1)~on finite weighted trees, zero-$\delta$ four-point hyperbolicity of the discrete edge-cut distance, exact separation duality for both unrooted boundary min-cuts and rooted bulk-to-region min-cuts (distinguished via a cherry-tree counterexample), and strong subadditivity and monogamy of mutual information ($I_3 \le 0$) via 1-Lipschitz Boolean contractions; (2)~on bond-weighted trees with bulk dimension $d$ and internal cut capacity $D_{\mathrm{cut}}$, constructive exact isometric recovery ($F_e = 1$) for $d \le D_{\mathrm{cut}}$ versus a universal Schumacher bottleneck ceiling $F_e \le (D_{\mathrm{cut}}/d)^2$ (with CPTP attainment), a Frobenius approximate Knill--Laflamme floor $\varepsilon \ge (d - D_{\mathrm{cut}})/(2\sqrt{d})$, and a concrete $d=4, D_A=4, D_{\mathrm{cut}}=2$ internal-bottleneck witness for $D_{\mathrm{cut}} < d$; (3)~qudit Weyl--Heisenberg commutation, the exact projective irrep divisibility floor $d \mid N$, and cross-sector $\Z_d$ cocycle cancellation; (4)~a stitched boundaryless double-tree graph (\lean{leaves = $\emptyset$}) with a South-to-North min-cut upper bound, a cyclic example, and a dimension-counting CPTP bottleneck ceiling; (5)~a standalone pinned \lean{Fin $D_{\mathrm{wall}}$} trace-completed Kraus encoder (without any auxiliary \lean{Fin $k$} register) with polar-isometry recovery attaining $(1-\delta)/(1+\delta) \le F_e$; (6)~exact rational Weingarten 2-design decoupling $\frac{k(d - D_{\mathrm{wall}})(dk - 1)}{D_{\mathrm{wall}}(d^2 - 1)} < \frac{k^2}{D_{\mathrm{wall}}}$, a named $32{,}256$-element 3-qubit unitary 2-design \lean{pauliSL2F8TwoDesign}, a concrete overcomplete $(d, D_{\mathrm{wall}}, k, M) = (8, 7, 2, 4)$ satisfiability witness ($\delta = 8/15$, $F_e \ge 7/23 \approx 0.304$, modestly above the $1/4$ qubit discard-and-reset baseline), and an exact \emph{obstruction theorem} proving that the second-moment union bound cannot achieve overcompleteness ($M k > D_{\mathrm{wall}}$, $k \ge 2$) and recovery fidelity above $(D_{\mathrm{wall}}/d)^2$ simultaneously; (7)~CP-to-CPTP cut regauging, a max-flow-free cyclic min-cut bottleneck instantiated on the 5-wheel graph ($d = 64 > 32$, $F_e \le 1/4$), and independently the cyclic $[[5,1,3]]$ Laflamme perfect code~\cite{Laflamme1996} across all five 3-qubit wedges and 2-qubit overlaps; and (8)~conditional depth-$T$ second-moment contraction and simultaneous $M$-subspace distortion, with a non-2-design gapped $\{I, H, S, S^\dagger\}$ witness ($\lambda_2 = 7/8 < 1$).
 
-Throughout, we strictly separate machine-checked finite-dimensional theorems from informal physical motivation inspired by walled M-theory de~Sitter constructions~\cite{DeLucaSilversteinTorroba2026} and non-isometric horizon holography~\cite{AkersEngelhardtHarlowPeningtonVardhan2022}.
+Verification details, line counts, axiom audits, and comparator timings are collected in \S\ref{sec:audit}. Throughout, formal finite-dimensional theorems are separated from informal physical motivation inspired by walled M-theory de~Sitter constructions~\cite{DeLucaSilversteinTorroba2026} and non-isometric horizon codes~\cite{AkersEngelhardtHarlowPeningtonVardhan2022}.
 \end{abstract}
 
 \tableofcontents
@@ -93,10 +93,10 @@ Understanding how bulk locality and effective field theory (EFT) emerge from fin
 
 This paper documents the \emph{bottom-up} finite-dimensional formalization in \texttt{smithian/qig}~\cite{SmithQIG2026} (Lean~4.37.0, branch \texttt{feat/v0.5-hardened}, commit \texttt{\QIGCommit}). It builds directly on the frozen \texttt{v0.2.1} core library (commit \texttt{fc01cb1}, 6{,}764~LOC across 10 core modules plus \lean{QIG.lean}, \lean{Challenge.lean}, and \lean{Solution.lean}): \lean{Partial\allowbreak Trace.lean}, \lean{Choi\allowbreak Kraus.lean}, \lean{Purity\allowbreak Entanglement\allowbreak Bound.lean}, \lean{Choi\allowbreak Equivalence.lean} (converse of Choi's theorem, minimal Kraus rank, Stinespring dilation)~\cite{Choi1975,Kraus1983}, \lean{Partial\allowbreak Transpose\allowbreak PPT.lean} (Peres--Horodecki PPT necessity and isotropic entanglement threshold)~\cite{Peres1996,Horodecki1996}, \lean{Bond\allowbreak Dimension\allowbreak Floor.lean} (MPS cut-rank and R\'enyi-2 floors)~\cite{Vidal2003}, \lean{Channel\allowbreak Fidelity.lean} (Schumacher entanglement fidelity and Choi-distance stability)~\cite{Schumacher1996}, \lean{Knill\allowbreak Laflamme\allowbreak QEC.lean} (general Knill--Laflamme QEC and 3-qubit bit-flip code)~\cite{KnillLaflamme1997}, \lean{Operator\allowbreak Log\allowbreak Convexity.lean} (matrix functional calculus and resolvent monotonicity), and \lean{Quantum\allowbreak Entropy\allowbreak DPI.lean} (Lindblad--Uhlmann data processing, joint convexity of relative entropy, and Lieb--Ruskai strong subadditivity)~\cite{LiebRuskai1973,Lindblad1975,Uhlmann1977}.
 
-On top of that \texttt{v0.2.1} foundation, the hardened \texttt{v0.3}--\texttt{v0.5} extension (15{,}142~LOC across 10 library modules plus three standalone comparator bundles; 21{,}906~LOC repository total) proves ten flagship theorems organized across five technical themes:
+On top of that \texttt{v0.2.1} foundation, the hardened \texttt{v0.3}--\texttt{v0.5} extension (15{,}234~LOC across 10 library modules plus three standalone comparator bundles; 21{,}998~LOC repository total) proves ten flagship theorems (plus the second-moment obstruction and named witness in \S\ref{sec:twodesign}) organized across five technical themes:
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{Open-tree Crofton kinematics and holographic entropy cone} (\S\ref{sec:crofton}): discrete edge-cut measures, zero-$\delta$ four-point hyperbolicity, the structural distinction between boundary-to-boundary and bulk-to-region min-cuts, and monogamy of mutual information ($I_3 \le 0$).
-  \item \textbf{Exact tree capacity-saturation phase transition} (\S\ref{sec:capacity}): bottom-up DP calibration of bond-weighted rooted trees, constructive exact isometric recovery below the cut threshold, and a sharp universal CPTP bottleneck ceiling together with an unconditional Frobenius approximate Knill--Laflamme floor above threshold.
+  \item \textbf{Weighted-tree min-cut dualities and entropy inequalities} (\S\ref{sec:crofton}): discrete edge-cut measures, zero-$\delta$ four-point hyperbolicity, the structural distinction between boundary-to-boundary and bulk-to-region min-cuts, and monogamy of mutual information ($I_3 \le 0$).
+  \item \textbf{Tree cut-capacity threshold and rank bottleneck} (\S\ref{sec:capacity}): bottom-up DP calibration of bond-weighted rooted trees, constructive exact isometric recovery below the cut threshold, and a universal CPTP bottleneck ceiling together with an unconditional Frobenius approximate Knill--Laflamme floor above threshold.
   \item \textbf{Projective Weyl--Heisenberg cocycles and stitched boundaryless double-trees} (\S\ref{sec:wall-closed}): exact projective irrep divisibility $d \mid N$, cross-sector $\Z_d$ cocycle cancellation, and a genuine stitched boundaryless graph \lean{GluedBondTree.toWeightedGraph} (\lean{leaves = $\emptyset$}) with its South-to-North min-cut upper bound and bottleneck ceiling.
   \item \textbf{Pinned \lean{Fin $D_{\mathrm{wall}}$} CPTP encoding and finite 2-design subspace decoupling} (\S\ref{sec:noniso}): a standalone trace-completed Kraus encoder mapping strictly $M_k(\C) \to M_{D_{\mathrm{wall}}}(\C)$ (no auxiliary \lean{Fin $k$} register), polar-isometry recovery, exact rational Weingarten decoupling, an explicit $32{,}256$-element 3-qubit 2-design \lean{pauliSL2F8TwoDesign}, and a concrete overcomplete $(8,7,2,4)$ witness.
   \item \textbf{Cyclic CP-to-CPTP cut regauging, {$[[5,1,3]]$} overlapping wedges, and conditional looped scrambling} (\S\ref{sec:cyclic}--\S\ref{sec:looped}): regauging arbitrary trace-preserving composite Kraus factorizations across a cut, max-flow-free cyclic min-cut bottlenecks on \lean{wheel5Graph}, the standalone cyclic $[[5,1,3]]$ perfect code, and conditional depth-$T$ second-moment contraction with an $\{I, H, S, S^\dagger\}$ non-2-design consistency witness.
@@ -122,7 +122,7 @@ All Hilbert spaces are finite-dimensional complex spaces indexed by finite types
 where $|\Phi_d^+\rangle = d^{-1/2}\sum_{i=0}^{d-1}|i,i\rangle$ and $J(\Phi) = \sum_{i,j} E_{ij}\otimes \Phi(E_{ij})$ is the Choi matrix~\cite{Choi1975,Kraus1983,Schumacher1996}.
 
 % ============================================================================
-\section{Discrete Crofton Kinematics and Min-Cut Distinctions}
+\section{Weighted-Tree Min-Cut Dualities and Entropy Inequalities}
 \label{sec:crofton}
 
 The first layer of the \texttt{v0.3} Crofton--AQEC suite (\lean{QIG/Kinematic/CroftonTree.lean}, 639~LOC, and \lean{QIG/Kinematic/EntropyCone.lean}, 271~LOC; both with \textbf{0} \texttt{MeasureTheory} transitive imports) replaces continuum kinematic-space integral geometry~\cite{CzechLamprouMcCandlishSully2015} with exact finite edge-cut combinatorics on weighted simple graphs.
@@ -148,7 +148,7 @@ Consider the \emph{cherry tree} whose root $r$ connects by an edge of bond dimen
 \end{align}
 In $S^{\mathrm{bulk}}_W(r,A)$, erased leaves $L \setminus A$ are unconstrained because tracing them out imposes no boundary separation condition on $U$.
 
-\begin{theorem}[Crofton Tree Hyperbolicity, Dualities, and Entropy Cone; \lean{QIG.crofton\_tree\_hyperbolicity\_and\_entropy\_cone}]
+\begin{theorem}[Tree Hyperbolicity, Dualities, and Contraction Inequalities; \lean{QIG.\allowbreak crofton\_tree\_hyperbolicity\_and\_entropy\_cone}]
 \label{thm:crofton}
 Let $W = (G, L, w)$ be a finite \lean{WeightedBoundaryGraph V} such that $G$ is a tree (\lean{W.G.IsTree}). Then:
 \begin{enumerate}[leftmargin=1.8em]
@@ -185,7 +185,7 @@ In continuum AdS$_3$/CFT$_2$, the Crofton measure on geodesics reproduces RT min
 \end{motivation}
 
 % ============================================================================
-\section{The Tree Capacity-Saturation Phase Transition}
+\section{Tree Cut-Capacity Threshold and Bottleneck Bounds}
 \label{sec:capacity}
 
 To couple discrete tree geometry to quantum channels, \lean{QIG/AQEC/TreeCapacityDuality.lean} (3{,}227~LOC, \textbf{0} \texttt{MeasureTheory} transitive imports) defines inductive bond-weighted rooted trees \lean{BondTree} (\lean{leaf (id : Nat)}, \lean{node (children : List (Nat * BondTree))}) subject to \lean{IsInternal}, \lean{AllBondGeTwo} ($\chi_e \ge 2$), \lean{IsExpanding} ($\chi_{\mathrm{in}} \le \prod_j \chi_j$), and \lean{NodupLeaves}. Given $A \subseteq \N$, we define $D_A := \text{\lean{t.rootRegionDim A}}$, $D_{\mathrm{full}} := \text{\lean{t.rootFullDim}}$, and the recursive bottom-up multiplicative cut capacity $D_{\mathrm{cut}} := \text{\lean{t.rootCutDim A}}$:
@@ -206,9 +206,9 @@ For any Kraus channels $\Phi : M_d(\C) \to M_D(\C)$ (operators $K_a$) and $\Psi 
 \end{equation}
 This ceiling is sharply attained for every $1 \le D \le d$ (\lean{entanglementFidelity\_bottleneck\_sharp}) via \lean{truncCodeIsometry d D}. In Theorem~\ref{thm:phase-transition}, cut factorization through $\C^{D_{\mathrm{cut}}}$ is derived internally by structural induction on \lean{BondTree} rather than assumed externally.
 
-\begin{theorem}[Crofton--AQEC Tree Capacity Phase Transition; \lean{QIG.crofton\_tree\_capacity\_phase\_transition}]
+\begin{theorem}[Tree Cut-Capacity Threshold; \lean{QIG.\allowbreak crofton\_tree\_capacity\_phase\_transition}]
 \label{thm:phase-transition}
-Let $t$ be a \lean{BondTree} satisfying \lean{IsInternal}, \lean{AllBondGeTwo}, \lean{IsExpanding}, and \lean{NodupLeaves}, let $A \subseteq \N$, and let $d > 0$. Setting $D_{\mathrm{cut}} := \text{\lean{t.rootCutDim A}}$, all three statements hold:
+Let $t$ be a \lean{BondTree} satisfying \lean{IsInternal}, \lean{AllBondGeTwo}, \lean{IsExpanding}, and \lean{NodupLeaves}, let $A \subseteq \N$, and let $d > 0$. Setting $D_{\mathrm{cut}} :=$ \lean{t.rootCutDim A}, the following hold:
 \begin{enumerate}[leftmargin=1.8em]
   \item \textbf{Geometric DP calibration.} On $W_t := \text{\lean{t.toWeightedGraph}}$ with edge weights $\log_2 \chi_e$,
   \[
@@ -320,19 +320,19 @@ Any finite-dimensional unitary realization of the qudit Weyl--Heisenberg relatio
 \subsection{Stitched Boundaryless Double-Tree Graphs (Pillar C)}
 \label{sec:pillar-c}
 
-In \lean{QIG/Kinematic/ClosedHorizonGraph.lean} (961~LOC; 150 transitive \texttt{MeasureTheory} imports inherited solely through \lean{QIG.OperatorLogConvexity} for the supporting GHZ entropy remark), a \lean{GluedBondTree} $G$ glues two internal, bond-$\ge 2$, duplicate-free \lean{BondTree} halves $G.\mathrm{south}$ and $G.\mathrm{north}$ sharing identical leaf-ID sets, assigning a wall bond dimension $\chi_w = G.\mathrm{wallBond}(w) \ge 2$ to each matched leaf ID $w$, with total wall Hilbert dimension $D_{\mathrm{wall}} := G.\mathrm{wallDim} = \prod_w \chi_w$. Crucially, $G.\mathrm{toWeightedGraph}$ constructs an actual \emph{stitched simple graph} on vertex type $G.\mathrm{south.Vertex} \oplus G.\mathrm{north.Vertex}$ adding bridge edges between every matched South/North leaf pair of weight $\log_2 \chi_w$ and setting \lean{leaves = $\emptyset$} (Figure~\ref{fig:trees}(b)).
+In \lean{QIG/Kinematic/ClosedHorizonGraph.lean} (961~LOC; 150 transitive \texttt{MeasureTheory} imports inherited solely through \lean{QIG.OperatorLogConvexity} for the supporting GHZ entropy remark), a \lean{GluedBondTree} $G$ glues two internal, bond-$\ge 2$, duplicate-free \lean{BondTree} halves $G.\mathrm{south}$ and $G.\mathrm{north}$ sharing identical leaf-ID sets, assigning a wall bond dimension $\chi_w = G.\mathrm{wallBond}(w) \ge 2$ to each matched leaf ID $w$, with total wall Hilbert dimension $D_{\mathrm{wall}} := G.\mathrm{wallDim} = \prod_w \chi_w$. Here $G.\mathrm{toWeightedGraph}$ constructs a stitched simple graph on $G.\mathrm{south.Vertex} \oplus G.\mathrm{north.Vertex}$ adding bridge edges between every matched South/North leaf pair of weight $\log_2 \chi_w$, with empty external boundary \lean{leaves = $\emptyset$} by construction (Figure~\ref{fig:trees}(b)).
 
-\begin{theorem}[Stitched Horizon Graph Min-Cut and Bottleneck; \lean{QIG.glued\_horizon\_graph\_minCut\_and\_bottleneck}]
+\begin{theorem}[Stitched Double-Tree Graph Construction and Bottleneck; \lean{QIG.glued\_horizon\_graph\_minCut\_and\_bottleneck}]
 \label{thm:closed}
 Let $G$ be a \lean{GluedBondTree}, $A, B \subseteq \N$, $d_S > 0$, and $\mathrm{net}_S$ of type \lean{TreeChannelNet G.south d\_S}. Write $D_{S,A} := G.\mathrm{south.rootRegionDim}(A)$ and $D_{N,B} := G.\mathrm{north.rootCutDim}(B)$, and let $\Phi_{\mathrm{wall,in}} : M_{D_{S,A}}(\C) \to M_{D_{\mathrm{wall}}}(\C)$, $\Phi_{\mathrm{wall,out}} : M_{D_{\mathrm{wall}}}(\C) \to M_{D_{N,B}}(\C)$, and $R_N : M_{D_{N,B}}(\C) \to M_{d_S}(\C)$ be trace-preserving Kraus channels. Then:
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{Empty external boundary and South-to-North min-cut bound.} Writing $W_G := G.\mathrm{toWeightedGraph}$, we have $W_G.\mathrm{leaves} = \emptyset$ and
+  \item \textbf{Empty external boundary and South-to-North min-cut upper bound.} Writing $W_G := G.\mathrm{toWeightedGraph}$, we have $W_G.\mathrm{leaves} = \emptyset$ (by definition) and
   \[
     S^{\mathrm{bulk}}_{W_G}\bigl(\mathrm{inl}\,r_S,\, \{\mathrm{inr}\,r_N\}\bigr)
     \le \min\!\bigl(\min(\log_2 D_{\mathrm{cut},S}(L_S),\; \log_2 D_{\mathrm{wall}}),\; \log_2 D_{\mathrm{cut},N}(L_N)\bigr).
   \]
-  \item \textbf{Cyclic witness.} The concrete double-tree \lean{gluedBinaryDepth2} satisfies $\neg$\,\lean{glued\allowbreak Binary\allowbreak Depth2.\allowbreak to\allowbreak Weighted\allowbreak Graph.\allowbreak G.\allowbreak IsTree}.
-  \item \textbf{Observer-patch CPTP bottleneck.} Setting $D_{\mathrm{eff}} := \min(\min(D_{\mathrm{cut},S}(A), D_{\mathrm{wall}}), D_{\mathrm{cut},N}(B))$,
+  \item \textbf{Fixed cyclic example.} The concrete double-tree \lean{gluedBinaryDepth2} satisfies $\neg$\,\lean{glued\allowbreak Binary\allowbreak Depth2.\allowbreak to\allowbreak Weighted\allowbreak Graph.\allowbreak G.\allowbreak IsTree}.
+  \item \textbf{CPTP bottleneck.} Let $D_{\mathrm{eff}} := \min(\min(D_{\mathrm{cut},S}(A), D_{\mathrm{wall}}), D_{\mathrm{cut},N}(B))$. Then
   \[
     F_e\bigl(R_N \circ \Phi_{\mathrm{wall,out}} \circ \Phi_{\mathrm{wall,in}} \circ \mathcal{E}_A^{\mathrm{net}_S}\bigr)
     \le \left(\frac{D_{\mathrm{eff}}}{d_S}\right)^2.
@@ -340,11 +340,13 @@ Let $G$ be a \lean{GluedBondTree}, $A, B \subseteq \N$, $d_S > 0$, and $\mathrm{
 \end{enumerate}
 \end{theorem}
 
+Note honestly that Theorem~\ref{thm:closed} is a modest structural wrapper around the tree-cut factorization and equation~\eqref{eq:bottleneck}: \lean{leaves = $\emptyset$} holds by construction, part~(1) is an upper bound (not an exact equality, since a minimum cut in a glued graph can straddle both halves), and part~(2) checks one fixed example.
+
 % ============================================================================
 \section{Pinned \texorpdfstring{$\mathrm{Fin}\,D_{\mathrm{wall}}$}{Fin D\_wall} Encoding and Finite 2-Design Subspace Decoupling}
 \label{sec:noniso}
 
-The hardened Pillar~A formalization splits into two modules: \lean{QIG/\allowbreak AQEC/\allowbreak Non\allowbreak Isometric\allowbreak Subspace\allowbreak QEC.lean} (1{,}125~LOC) and \lean{QIG/\allowbreak AQEC/\allowbreak Two\allowbreak Design\allowbreak Dim8.lean} (2{,}081~LOC; both inherit 150 transitive \texttt{MeasureTheory} imports via \lean{QIG.\allowbreak Operator\allowbreak Log\allowbreak Convexity} and use \emph{zero} Haar integration).
+The hardened Pillar~A formalization splits into two modules: \lean{QIG/\allowbreak AQEC/\allowbreak Non\allowbreak Isometric\allowbreak Subspace\allowbreak QEC.lean} (1{,}125~LOC) and \lean{QIG/\allowbreak AQEC/\allowbreak Two\allowbreak Design\allowbreak Dim8.lean} (2{,}173~LOC; both inherit 150 transitive \texttt{MeasureTheory} imports via \lean{QIG.\allowbreak Operator\allowbreak Log\allowbreak Convexity} and use \emph{zero} Haar integration).
 
 \subsection{Pinned Trace-Completed Kraus Encoder (No Auxiliary Side Register)}
 \label{sec:pinned}
@@ -403,12 +405,25 @@ Let $2 \le d$, $0 < D_{\mathrm{wall}} < d$, $0 < k \le d$, let $D$ be of type \l
     \norm{A_a^\dagger A_a - I_2}_F \le \frac{8}{15},
   \]
   and there exist pinned Kraus channels $\Phi_{\mathrm{EFT}} : \text{\lean{KrausChannel (Fin 2) (Fin 7) 3}}$ implementing $\Phi_{A_a, 8/15}$ and $R_{\mathrm{EFT}} : \text{\lean{KrausChannel (Fin 7) (Fin 2) 8}}$ satisfying $7/23 \le F_e(R_{\mathrm{EFT}} \circ \Phi_{\mathrm{EFT}})$.
+  \emph{(In \lean{TwoDesignDim8.lean}, the named theorem \lean{pauli\allowbreak SL2F8\allowbreak TwoDesign\_\allowbreak overcomplete\_\allowbreak witness} states this conjunct directly for \lean{pauliSL2F8TwoDesign}; \lean{ChallengeHorizonDuality.lean} uses $\exists D_8$ with $D_8.m = 32{,}256$ only to remain under 800 lines without duplicating the $\mathrm{SL}(2,\mathbb{F}_8)$ construction.)}
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Linear-in-$D_{\mathrm{wall}}$ scaling and asymptotic separation]
-Notice that in Theorem~\ref{thm:twodesign}(4), the union-bound allowance scales \emph{linearly} with $D_{\mathrm{wall}}$ ($M \lesssim \delta^2 D_{\mathrm{wall}} / k^2$), not exponentially. The concrete witness $(8,7,2,4)$ certifies joint hypothesis satisfiability and strict overcompleteness ($M k = 8 > 7 = D_{\mathrm{wall}}$) with pinned \lean{Fin 7} CPTP recovery $F_e \ge 7/23$; strict numerical separation $(1-\delta)/(1+\delta) > (D_{\mathrm{wall}}/d)^2$ is asymptotic for fixed $k$ and large $D_{\mathrm{wall}}$ and $d/D_{\mathrm{wall}}$.
-\end{remark}
+\begin{proposition}[Second-Moment Overcompleteness Obstruction; \lean{QIG.\allowbreak twoDesign\_\allowbreak second\_\allowbreak moment\_\allowbreak overcomplete\_\allowbreak obstruction}]
+\label{prop:obstruction}
+For all integers $d \ge 2$, $0 < D_{\mathrm{wall}} < d$, $k \ge 2$, $M \in \N$ with $D_{\mathrm{wall}} < M k$ (strict overcompleteness), and every real $\delta \in (0, 1)$, if the second-moment union bound of Theorem~\ref{thm:twodesign}(4) holds,
+\[
+  M \cdot \frac{k\,(d - D_{\mathrm{wall}})\,(dk - 1)}{D_{\mathrm{wall}}\,(d^2 - 1)} \le \delta^2,
+\]
+then necessarily
+\[
+  d < 2 D_{\mathrm{wall}}
+  \qquad\text{and}\qquad
+  \frac{1 - \delta}{1 + \delta} < \left(\frac{D_{\mathrm{wall}}}{d}\right)^2.
+\]
+\end{proposition}
+
+\noindent Proposition~\ref{prop:obstruction} holds for \emph{every} finite dimension $d \ge 2$ (no large-$d$ approximation): imposing $M k > D_{\mathrm{wall}}$ cancels $D_{\mathrm{wall}}^{-1}$ and forces $2(1 - D_{\mathrm{wall}}/d) < \delta^2 < 1$, whence $D_{\mathrm{wall}}/d > 1 - \delta^2/2 > 1/2$ and $(D_{\mathrm{wall}}/d)^2 > (1 - \delta^2/2)^2 > (1-\delta)/(1+\delta)$. Consequently, the second-moment union bound provably \emph{cannot} yield simultaneous overcompleteness and recovery fidelity above the global $(D_{\mathrm{wall}}/d)^2$ bottleneck ceiling; separation above $(D_{\mathrm{wall}}/d)^2$ holds only in the non-overcomplete regime $M \ll D_{\mathrm{wall}}/k^2$. At the concrete witness $(8,7,2,4)$, $40/147 \approx 0.272 \le \delta^2 = 64/225 \approx 0.284$ and $F_e \ge 7/23 \approx 0.304$, which is modestly above the trivial $1/4 = 0.25$ qubit discard-and-reset baseline ($|0\rangle\langle 0|$); the witness certifies joint hypothesis satisfiability and overcompleteness, not large-gap fidelity separation.
 
 % ============================================================================
 \section{Cyclic CP-to-CPTP Cut Regauging and the [[5,1,3]] Code}
@@ -491,7 +506,7 @@ Let $d \ge 2$, $D_{\mathrm{wall}} > 0$, $k > 0$, $\nu : \text{\lean{UnitaryStepE
 \section{Formal Verification Audit and Open Problems}
 \label{sec:audit}
 
-Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f5\allowbreak 22ad\allowbreak 061b\allowbreak 4a3c\allowbreak 78ea\allowbreak d48c\allowbreak dd63\allowbreak c94c\allowbreak 2e6c\allowbreak 3ac3}. Across all 29 \texttt{.lean} files (21{,}906~LOC total: 6{,}764~LOC in the \texttt{v0.2.1} core and 15{,}142~LOC in the \texttt{v0.3}--\texttt{v0.5} suite plus challenge/solution bridges), \lean{./scripts/audit\_axioms.sh} verified zero banned cheat tokens, zero \texttt{sorry}s outside \lean{Challenge*.lean}, a cold 6{,}329-job build with zero warnings, \textbf{24/24} sequential \lean{lake env leanchecker} passes (all 20 \lean{QIG.*} leaf modules plus \lean{Solution}, \lean{SolutionCroftonAQEC}, \lean{SolutionHorizonDuality}, and \lean{SolutionCyclicDynamics}), and \textbf{205/205} kernel \lean{\#print axioms} checks restricted strictly to \lean{[propext, Classical.choice, Quot.sound]}.
+Every \texttt{.lean} file in \texttt{smithian/qig} uses Lean~4.37.0's native \texttt{module} system (\lean{module}, \lean{public import}, \lean{@[expose] public section}), pinning Mathlib revision \texttt{a2f5\allowbreak 22ad\allowbreak 061b\allowbreak 4a3c\allowbreak 78ea\allowbreak d48c\allowbreak dd63\allowbreak c94c\allowbreak 2e6c\allowbreak 3ac3}. Across all 29 \texttt{.lean} files (21{,}998~LOC total: 6{,}764~LOC in the \texttt{v0.2.1} core and 15{,}234~LOC in the \texttt{v0.3}--\texttt{v0.5} suite plus challenge/solution bridges), \lean{./scripts/audit\_axioms.sh} verified zero banned cheat tokens, zero \texttt{sorry}s outside \lean{Challenge*.lean}, a cold 6{,}329-job build with zero warnings (prior to adding the two new theorems in \lean{TwoDesignDim8.lean}, which rebuilt cleanly at 6{,}317 jobs with zero warnings), \textbf{24/24} sequential \lean{lake env leanchecker} passes (all 20 \lean{QIG.*} leaf modules plus \lean{Solution}, \lean{SolutionCroftonAQEC}, \lean{SolutionHorizonDuality}, and \lean{SolutionCyclicDynamics}, with \lean{TwoDesignDim8} and \lean{SolutionHorizonDuality} re-checked after commit \texttt{\QIGCommit}), and \textbf{207/207} kernel \lean{\#print axioms} checks restricted strictly to \lean{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering
@@ -509,7 +524,7 @@ Thm. & Lean Identifier (\texttt{QIG.*}) & Source Module (LOC) & Comparator Confi
 4 & \leanid{weyl\_heisenberg\_wall\_cocycle\_obstruction\_and\_cancellation} & \lean{WeylHeisenbergCocycle} (561) & \lean{comparator\_horizon\_duality} \\
 5 & \leanid{glued\_horizon\_graph\_minCut\_and\_bottleneck} & \lean{ClosedHorizonGraph} (961) & \lean{comparator\_horizon\_duality} \\
 6 & \leanid{near\_isometry\_pinned\_encoder\_recoverable} & \lean{NonIsometricSubspaceQEC} (1{,}125) & \lean{comparator\_horizon\_duality} \\
-7 & \leanid{twoDesign\_subspace\_distortion\_and\_overcomplete\_witness} & \lean{TwoDesignDim8} (2{,}081) & \lean{comparator\_horizon\_duality} \\
+7 & \leanid{twoDesign\_subspace\_distortion\_and\_overcomplete\_witness} & \lean{TwoDesignDim8} (2{,}173) & \lean{comparator\_horizon\_duality} \\
 8 & \leanid{cyclic\_cp\_cut\_regauging\_and\_wheel5\_bottleneck} & \lean{OverlappingWedges} (1{,}488) & \lean{comparator\_cyclic\_dynamics} \\
 9 & \leanid{pentagon\_code\_overlapping\_wedges\_and\_decoupling} & \lean{OverlappingWedges} (1{,}488) & \lean{comparator\_cyclic\_dynamics} \\
 10 & \leanid{looped\_scrambling\_contraction\_and\_multi\_subspace\_distortion} & \lean{LoopedScrambling} (1{,}401) & \lean{comparator\_cyclic\_dynamics} \\
@@ -529,10 +544,10 @@ Dimension & \texttt{gbdl/ds-frontier} (\texttt{17e778f}) & \texttt{smithian/qig}
 \midrule
 Lean toolchain & \texttt{v4.35.0} & \texttt{v4.37.0} \\
 \texttt{module} adoption & 139 / 143 \texttt{.lean} files & 29 / 29 (100\%) \texttt{.lean} files \\
-LOC & 15{,}541 total (143 files) & 21{,}906 total (15{,}142 \texttt{v0.3}--\texttt{v0.5} + 6{,}764 \texttt{v0.2.1} core) \\
+LOC & 15{,}541 total (143 files) & 21{,}998 total (15{,}234 \texttt{v0.3}--\texttt{v0.5} + 6{,}764 \texttt{v0.2.1} core) \\
 \texttt{MeasureTheory} transitive imports & 5 direct imports (for $\mathrm{CS} = -1/3$ integrals) & 0 in \lean{ChallengeCroftonAQEC} (0/2{,}145), \lean{ChallengeHorizonDuality} (0/2{,}361), \lean{ChallengeCyclicDynamics} (0/2{,}361), \lean{WeylHeisenbergCocycle} (0/2{,}741), \lean{CroftonTree} (0/2{,}104), \lean{EntropyCone} (0/2{,}105), \lean{TreeCapacityDuality} (0/2{,}771); 150 inherited via \lean{OperatorLogConvexity} in \lean{ClosedHorizonGraph}, \lean{NonIsometricSubspaceQEC}, \lean{TwoDesignDim8}, \lean{OverlappingWedges}, and \lean{LoopedScrambling} \\
-Comparator status & --- (13 \texttt{\#print axioms} reports) & \lean{crofton\_aqec}: \texttt{accepted} (139.15s, 793-line Challenge); \lean{horizon\_duality}: \texttt{accepted} (214.09s, 796-line Challenge); \lean{cyclic\_dynamics}: \texttt{accepted} (181.49s, 553-line Challenge) \\
-Kernel replay \& axioms & Standard Lean build & Sequential \lean{leanchecker}: 24/24 PASS (20 \lean{QIG.*} + 4 \lean{Solution*}); \lean{\#print axioms}: 205/205 strictly standard \\
+Comparator status & --- (13 \texttt{\#print axioms} reports) & \lean{crofton\_aqec}: \texttt{accepted} (139.15s, 793-line Challenge); \lean{horizon\_duality}: \texttt{accepted} (1082.24s under load; prior 214.09s, 796-line Challenge); \lean{cyclic\_dynamics}: \texttt{accepted} (181.49s, 553-line Challenge) \\
+Kernel replay \& axioms & Standard Lean build & Sequential \lean{leanchecker}: 24/24 PASS (20 \lean{QIG.*} + 4 \lean{Solution*}); \lean{\#print axioms}: 207/207 strictly standard \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -550,7 +565,7 @@ All three comparator runs return \texttt{"judgement": "accepted"}, with warning-
 
 \subsection{Open Problems}
 
-Three natural directions remain open: (1)~proving finite max-flow/min-cut (Menger) duality and extending the $[[5,1,3]]$ block to full finite planar $\{5,4\}$ or $\{4,5\}$ hyperbolic tensor-network tilings~\cite{PastawskiYoshidaHarlowPreskill2015}; (2)~proving explicit second-moment spectral gaps $\lambda_2 < 1$ for local random circuits on $n$-qubit walls ($d = 2^n$) to discharge \lean{HasSecondMomentGap}; and (3)~upgrading the Frobenius-norm approximate Knill--Laflamme floor (Theorem~\ref{thm:phase-transition}(3)(c)) to full B\'eny--Oreshkov minimax SDP duality~\cite{BenyOreshkov2010} in diamond norm.
+Four natural directions remain open: (1)~achieving simultaneous overcompleteness ($M k > D_{\mathrm{wall}}$) and fidelity separation above $(D_{\mathrm{wall}}/d)^2$ via exponential tail bounds---ruled out for the second-moment 2-design method by Proposition~\ref{prop:obstruction}---using higher $t$-designs or sub-Gaussian / Johnson--Lindenstrauss projections (note that random-sign Johnson--Lindenstrauss is already formalized in Lean~4 in CSLib's \lean{CslibFrontier.\allowbreak Probability.\allowbreak Johnson\allowbreak Lindenstrauss}); (2)~proving finite max-flow/min-cut (Menger) duality and extending the $[[5,1,3]]$ block to full finite planar $\{5,4\}$ or $\{4,5\}$ hyperbolic tensor-network tilings~\cite{PastawskiYoshidaHarlowPreskill2015}; (3)~proving explicit second-moment spectral gaps $\lambda_2 < 1$ for local random circuits on $n$-qubit walls ($d = 2^n$) to discharge \lean{HasSecondMomentGap}; and (4)~upgrading the Frobenius-norm approximate Knill--Laflamme floor (Theorem~\ref{thm:phase-transition}(3)(c)) to full B\'eny--Oreshkov minimax SDP duality~\cite{BenyOreshkov2010} in diamond norm.
 
 \bibliographystyle{plain}
 \bibliography{references}
