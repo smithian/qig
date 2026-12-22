@@ -286,7 +286,7 @@ import Solution
 #print axioms QIG.crofton_tree_capacity_phase_transition
 #print axioms QIG.hyperbolic_tree_saturation_witness
 
--- v0.4.0 / v0.5.0: Wall Cocycles, Glued Horizons & Finite 2-Design Subspace Decoupling (8)
+-- v0.4.0 / v0.5.0: Wall Cocycles, Glued Horizons & Finite 2-Design Subspace Decoupling (10)
 #print axioms QIG.projective_irrep_dim_dvd
 #print axioms QIG.weyl_heisenberg_wall_cocycle_obstruction_and_cancellation
 #print axioms QIG.GluedBondTree.gluedGraph_southToNorth_minCut_le
@@ -294,6 +294,8 @@ import Solution
 #print axioms QIG.ghz3Reduced_tripartiteInfo_eq_log_two
 #print axioms QIG.glued_horizon_graph_minCut_and_bottleneck
 #print axioms QIG.near_isometry_pinned_encoder_recoverable
+#print axioms QIG.twoDesign_second_moment_overcomplete_obstruction
+#print axioms QIG.pauliSL2F8TwoDesign_overcomplete_witness
 #print axioms QIG.twoDesign_subspace_distortion_and_overcomplete_witness
 
 -- v0.5.0: Cyclic CP-to-CPTP Cut Regauging, [[5,1,3]] & Looped Scrambling (6)
@@ -321,7 +323,7 @@ dep_lines = [
     for ln in out.splitlines()
     if "depends on axioms:" in ln or "does not depend on any axioms" in ln
 ]
-expected = 205
+expected = 207
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)

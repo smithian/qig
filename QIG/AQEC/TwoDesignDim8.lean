@@ -1934,6 +1934,170 @@ theorem proj7_8_coisometry : proj7_8 * proj7_8ᴴ = 1 := by
   simp only [proj7_8, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.one_apply]
   fin_cases i₁ <;> fin_cases i₂ <;> simp [Fin.sum_univ_eight]
 
+/-- **Second-Moment Overcompleteness Obstruction:**
+Under the 2-design second-moment union bound, any overcomplete family of nontrivial subspaces
+(`2 ≤ k`, `D_wall < M * k`) with `0 < δ < 1` forces `d < 2 * D_wall` (i.e. `1 / 2 < D_wall / d`)
+and `(1 - δ) / (1 + δ) < (D_wall / d) ^ 2`. Thus the second-moment union bound provably cannot
+yield simultaneous overcompleteness and recovery fidelity above the global `(D_wall / d)^2`
+bottleneck ceiling. -/
+theorem twoDesign_second_moment_overcomplete_obstruction
+    {d D_wall k M : ℕ} (hd : 2 ≤ d) (hD : 0 < D_wall) (hDd : D_wall < d)
+    (hk : 2 ≤ k) (hover : D_wall < M * k) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hbound : (M : ℝ) * (((k : ℝ) * ((d : ℝ) - (D_wall : ℝ)) * ((d : ℝ) * (k : ℝ) - 1)) /
+      ((D_wall : ℝ) * ((d : ℝ) ^ 2 - 1))) ≤ δ ^ 2) :
+    d < 2 * D_wall ∧ (1 - δ) / (1 + δ) < ((D_wall : ℝ) / (d : ℝ)) ^ 2 := by
+  have hd_ge : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_pos : (0 : ℝ) < (d : ℝ) := by linarith
+  have hD_pos : (0 : ℝ) < (D_wall : ℝ) := by exact_mod_cast hD
+  have hDR_le : (D_wall : ℝ) ≤ (d : ℝ) - 1 := by
+    have : D_wall + 1 ≤ d := hDd
+    have hcast : (D_wall : ℝ) + 1 ≤ (d : ℝ) := by exact_mod_cast this
+    linarith
+  have hk_ge : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hoverR : (D_wall : ℝ) + 1 ≤ (M : ℝ) * (k : ℝ) := by
+    have : D_wall + 1 ≤ M * k := hover
+    exact_mod_cast this
+  set dR : ℝ := (d : ℝ)
+  set DR : ℝ := (D_wall : ℝ)
+  set kR : ℝ := (k : ℝ)
+  set MR : ℝ := (M : ℝ)
+  have hd_sub_pos : 0 < dR - DR := by linarith
+  have hden_pos : 0 < dR ^ 2 - 1 := by nlinarith
+  have hdk_ge : 2 * dR - 1 ≤ dR * kR - 1 := by nlinarith
+  have hnum_strict : 2 * DR * (dR ^ 2 - 1) < (MR * kR) * (dR * (dR * kR - 1)) := by
+    have h1 : (DR + 1) * (dR * (2 * dR - 1)) ≤ (MR * kR) * (dR * (dR * kR - 1)) :=
+      mul_le_mul hoverR (mul_le_mul_of_nonneg_left hdk_ge hd_pos.le) (by nlinarith) (by linarith)
+    have h2 : 2 * DR * (dR ^ 2 - 1) < (DR + 1) * (dR * (2 * dR - 1)) := by nlinarith
+    exact lt_of_lt_of_le h2 h1
+  have hgap : 2 * (1 - DR / dR) < δ ^ 2 := by
+    have hmul : 2 * (1 - DR / dR) * (dR * DR * (dR ^ 2 - 1)) <
+        (MR * ((kR * (dR - DR) * (dR * kR - 1)) / (DR * (dR ^ 2 - 1)))) *
+          (dR * DR * (dR ^ 2 - 1)) := by
+      have hlhs : 2 * (1 - DR / dR) * (dR * DR * (dR ^ 2 - 1)) =
+          (dR - DR) * (2 * DR * (dR ^ 2 - 1)) := by
+        field_simp [hd_pos.ne']
+      have hrhs : (MR * ((kR * (dR - DR) * (dR * kR - 1)) / (DR * (dR ^ 2 - 1)))) *
+          (dR * DR * (dR ^ 2 - 1)) =
+          (dR - DR) * ((MR * kR) * (dR * (dR * kR - 1))) := by
+        field_simp [hD_pos.ne', hden_pos.ne']
+      rw [hlhs, hrhs]
+      exact mul_lt_mul_of_pos_left hnum_strict hd_sub_pos
+    have hlt : 2 * (1 - DR / dR) <
+        MR * ((kR * (dR - DR) * (dR * kR - 1)) / (DR * (dR ^ 2 - 1))) :=
+      lt_of_mul_lt_mul_right hmul (by positivity)
+    exact lt_of_lt_of_le hlt hbound
+  refine ⟨?_, ?_⟩
+  · have hδsq_lt : δ ^ 2 < 1 := by nlinarith
+    have hlt_real : (d : ℝ) < 2 * (D_wall : ℝ) := by
+      have : 2 * (1 - DR / dR) < 1 := lt_trans hgap hδsq_lt
+      have : 1 / 2 < DR / dR := by linarith
+      have hmul := mul_lt_mul_of_pos_right this hd_pos
+      rw [div_mul_cancel₀ _ hd_pos.ne'] at hmul
+      linarith
+    exact_mod_cast hlt_real
+  · have hratio : 1 - δ ^ 2 / 2 < DR / dR := by linarith
+    have hratio_pos : 0 < 1 - δ ^ 2 / 2 := by nlinarith
+    have hsq : (1 - δ ^ 2 / 2) ^ 2 < (DR / dR) ^ 2 := by nlinarith
+    have hpoly : (1 - δ) / (1 + δ) < (1 - δ ^ 2 / 2) ^ 2 := by
+      rw [div_lt_iff₀ (by linarith : 0 < 1 + δ)]
+      have hpos : 0 < δ * (4 * (1 - δ) + 4 * (1 - δ ^ 2) + δ ^ 3 + δ ^ 4) := by nlinarith
+      nlinarith
+    exact lt_trans hpoly hsq
+
+private theorem union_bound_exists_twoDesign
+    {d D_wall k M : ℕ} (hd : 2 ≤ d) (hD : 0 < D_wall)
+    (D : UnitaryTwoDesign d)
+    (P_D : Matrix (Fin D_wall) (Fin d) ℂ) (hP : P_D * P_Dᴴ = 1)
+    (Wfam : Fin M → CodeIsometry d k) {δ : ℝ} (hδ0 : 0 ≤ δ)
+    (hth : (M : ℝ) * (((k : ℝ) * ((d : ℝ) - (D_wall : ℝ)) * ((d : ℝ) * (k : ℝ) - 1)) /
+      ((D_wall : ℝ) * ((d : ℝ) ^ 2 - 1))) ≤ δ ^ 2) :
+    ∃ i_star : Fin D.m,
+      0 < D.w i_star ∧
+      ∀ a : Fin M,
+        let V_star := ((Real.sqrt ((d : ℝ) / (D_wall : ℝ)) : ℝ) : ℂ) • (P_D * D.U i_star)
+        frobNorm ((V_star * (Wfam a).W)ᴴ * (V_star * (Wfam a).W) - 1) ≤ δ := by
+  let V := fun i : Fin D.m =>
+    ((Real.sqrt ((d : ℝ) / (D_wall : ℝ)) : ℝ) : ℂ) • (P_D * D.U i)
+  let err : Fin D.m → ℝ := fun i =>
+    ∑ a : Fin M, frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1)
+  have havg : ∑ i : Fin D.m, D.w i * err i ≤ δ ^ 2 := by
+    have hswap : ∑ i : Fin D.m, D.w i * err i =
+        ∑ a : Fin M, ∑ i : Fin D.m,
+          D.w i * frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1) := by
+      dsimp only [err]; simp_rw [Finset.mul_sum]; exact Finset.sum_comm
+    rw [hswap]
+    have hsum_eq : ∑ a : Fin M, ∑ i : Fin D.m,
+          D.w i * frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1) =
+        (M : ℝ) * (((k : ℝ) * ((d : ℝ) - (D_wall : ℝ)) * ((d : ℝ) * (k : ℝ) - 1)) /
+          ((D_wall : ℝ) * ((d : ℝ) ^ 2 - 1))) := by
+      calc
+        _ = ∑ _a : Fin M, (((k : ℝ) * ((d : ℝ) - (D_wall : ℝ)) * ((d : ℝ) * (k : ℝ) - 1)) /
+              ((D_wall : ℝ) * ((d : ℝ) ^ 2 - 1))) :=
+            Finset.sum_congr rfl fun a _ =>
+              twoDesign_subspace_decoupling_eq hd hD D P_D hP (Wfam a)
+        _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hsum_eq]; exact hth
+  have hex : ∃ i_star : Fin D.m, 0 < D.w i_star ∧ err i_star ≤ δ ^ 2 := by
+    by_contra hall; push Not at hall
+    have hpos_ex : ∃ i₀ : Fin D.m, 0 < D.w i₀ := by
+      by_contra hno; push Not at hno
+      have hz : ∑ i : Fin D.m, D.w i = 0 :=
+        Finset.sum_eq_zero fun i _ => le_antisymm (hno i) (D.w_nonneg i)
+      linarith [D.w_sum]
+    obtain ⟨i₀, hi₀⟩ := hpos_ex
+    have hgt : δ ^ 2 < ∑ i : Fin D.m, D.w i * err i := by
+      calc
+        δ ^ 2 = ∑ i : Fin D.m, D.w i * δ ^ 2 := by
+          rw [← Finset.sum_mul, D.w_sum, one_mul]
+        _ < ∑ i : Fin D.m, D.w i * err i := by
+          refine Finset.sum_lt_sum (fun i _ => ?_)
+            ⟨i₀, Finset.mem_univ i₀, mul_lt_mul_of_pos_left (hall i₀ hi₀) hi₀⟩
+          by_cases hpos : 0 < D.w i
+          · exact mul_le_mul_of_nonneg_left (hall i hpos).le hpos.le
+          · have hz : D.w i = 0 := le_antisymm (le_of_not_gt hpos) (D.w_nonneg i)
+            simp [hz]
+    linarith
+  obtain ⟨i_star, hi_pos, hi_err⟩ := hex
+  refine ⟨i_star, hi_pos, fun a => ?_⟩
+  have hle : frobNormSq ((V i_star * (Wfam a).W)ᴴ * (V i_star * (Wfam a).W) - 1) ≤ err i_star :=
+    Finset.single_le_sum (f := fun b : Fin M => frobNormSq ((V i_star * (Wfam b).W)ᴴ * (V i_star * (Wfam b).W) - 1))
+      (fun _ _ => frobNormSq_nonneg _) (Finset.mem_univ a)
+  unfold frobNorm
+  exact Real.sqrt_le_iff.mpr ⟨hδ0, hle.trans hi_err⟩
+
+/-- **Named Concrete Overcomplete `(8, 7, 2, 4)` Witness on `pauliSL2F8TwoDesign`:**
+Explicitly names `pauliSL2F8TwoDesign` (`m = 32,256`, `4 * 2 > 7`, `δ = 8/15`, pinned `Fin 7`
+CPTP recovery `7/23 ≤ F_e`). Note that for a qubit (`k = 2`), a trivial discard-and-reset
+channel already attains `F_e = 1/4`, so `7/23 ≈ 0.304` certifies joint satisfiability and
+overcompleteness modestly above the `1/4` baseline rather than large-gap separation. -/
+theorem pauliSL2F8TwoDesign_overcomplete_witness :
+    ∃ i_star : Fin pauliSL2F8TwoDesign.m,
+      pauliSL2F8TwoDesign.m = 32256 ∧
+      4 * 2 > 7 ∧
+      0 < pauliSL2F8TwoDesign.w i_star ∧
+      ∀ a : Fin 4,
+        let A_a := (((Real.sqrt ((8 : ℝ) / (7 : ℝ)) : ℝ) : ℂ) •
+          (proj7_8 * pauliSL2F8TwoDesign.U i_star)) * (coordPlane8_2 a).W
+        frobNorm (A_aᴴ * A_a - 1) ≤ (8 / 15 : ℝ) ∧
+        ∃ (Φ_EFT : KrausChannel (Fin 2) (Fin 7) (1 + 2))
+          (R_EFT : KrausChannel (Fin 7) (Fin 2) (7 + 1)),
+          (∀ ρ, Φ_EFT.apply ρ = subspaceTraceCompletedApply (Nat.zero_lt_succ 6) A_a (8 / 15) ρ) ∧
+          (7 / 23 : ℝ) ≤ entanglementFidelity (Nat.zero_lt_succ 1) (R_EFT.comp Φ_EFT) := by
+  obtain ⟨i_star, hi_pos, hi_bound⟩ :=
+    union_bound_exists_twoDesign (by decide : 2 ≤ 8) (by decide : 0 < 7) pauliSL2F8TwoDesign
+      proj7_8 proj7_8_coisometry coordPlane8_2 (δ := (8 / 15 : ℝ)) (by norm_num) (by norm_num)
+  refine ⟨i_star, rfl, by decide, hi_pos, fun a => ?_⟩
+  have hf := hi_bound a
+  refine ⟨hf, ?_⟩
+  let A_a := (((Real.sqrt ((8 : ℝ) / (7 : ℝ)) : ℝ) : ℂ) • (proj7_8 * pauliSL2F8TwoDesign.U i_star)) *
+    (coordPlane8_2 a).W
+  obtain ⟨⟨Φ_EFT, hΦ⟩, hrec⟩ := near_isometry_pinned_encoder_recoverable
+    (by decide : 0 < 7) (by decide : 0 < 2) A_a (δ := (8 / 15 : ℝ))
+    (by norm_num) (by norm_num) hf
+  obtain ⟨R_EFT, hfe⟩ := hrec Φ_EFT hΦ
+  have hnum : (7 / 23 : ℝ) = (1 - (8 / 15 : ℝ)) / (1 + (8 / 15 : ℝ)) := by norm_num
+  exact ⟨Φ_EFT, R_EFT, hΦ, hnum ▸ hfe⟩
+
 /-- **Flagship (`v0.5.0` — Finite 2-Design Subspace Distortion & Overcomplete `(8, 7, 2, 4)` Witness):**
 1. Exact rational Weingarten 2-design subspace decoupling identity and strict `< k^2 / D_wall` bound.
 2. Two-regime contrast:
@@ -1945,11 +2109,12 @@ theorem proj7_8_coisometry : proj7_8 * proj7_8ᴴ = 1 := by
      deterministic `i_star : Fin D.m` (`0 < D.w i_star`) achieving
      `∀ a : Fin M, frobNorm ((V i_star * (Wfam a).W)ᴴ * (V i_star * (Wfam a).W) - 1) ≤ δ`.
 3. **Concrete non-vacuous overcomplete witness at `(d, D_wall, k, M) = (8, 7, 2, 4)`** via
-   `pauliSL2F8TwoDesign` (`m = 32,256`): `4 * 2 > 7`, `δ = 8 / 15 < 1`, and simultaneous pinned
-   `Fin 7` CPTP recovery achieving `7 / 23 ≤ entanglementFidelity` across all 4 orthogonal 2-planes.
-   *(Note: at `d = 8` this certifies joint hypothesis satisfiability and `M * k > D_wall`
-   overcompleteness; strict numerical separation `(1 - δ) / (1 + δ) > (D_wall / d)^2` is asymptotic
-   for fixed `k` and large `D_wall` and `d / D_wall`.)* -/
+   `pauliSL2F8TwoDesign` (`m = 32,256`, see `pauliSL2F8TwoDesign_overcomplete_witness`): `4 * 2 > 7`,
+   `δ = 8 / 15 < 1`, and simultaneous pinned `Fin 7` CPTP recovery achieving `7 / 23 ≤ F_e`
+   (modestly above the `1 / 4` qubit discard-and-reset baseline). By
+   `twoDesign_second_moment_overcomplete_obstruction`, this second-moment union bound provably
+   cannot achieve overcompleteness (`D_wall < M * k`, `2 ≤ k`) and fidelity separation above
+   `(D_wall / d)^2` simultaneously. -/
 theorem twoDesign_subspace_distortion_and_overcomplete_witness
     {d D_wall k : ℕ} (hd : 2 ≤ d) (hD : 0 < D_wall) (hDd : D_wall < d)
     (hk : 0 < k) (hkd : k ≤ d) (D : UnitaryTwoDesign d)
@@ -1986,97 +2151,24 @@ theorem twoDesign_subspace_distortion_and_overcomplete_witness
           (R_EFT : KrausChannel (Fin 7) (Fin 2) (7 + 1)),
           (∀ ρ, Φ_EFT.apply ρ = subspaceTraceCompletedApply (Nat.zero_lt_succ 6) A_a (8 / 15) ρ) ∧
           (7 / 23 : ℝ) ≤ entanglementFidelity (Nat.zero_lt_succ 1) (R_EFT.comp Φ_EFT)) := by
-  have hunion : ∀ {d' D' k' M : ℕ} (hd' : 2 ≤ d') (hD' : 0 < D')
-      (D'ens : UnitaryTwoDesign d')
-      (P' : Matrix (Fin D') (Fin d') ℂ) (hP' : P' * P'ᴴ = 1)
-      (Wfam : Fin M → CodeIsometry d' k') {δ : ℝ}, 0 ≤ δ →
-      (M : ℝ) * (((k' : ℝ) * ((d' : ℝ) - (D' : ℝ)) * ((d' : ℝ) * (k' : ℝ) - 1)) /
-        ((D' : ℝ) * ((d' : ℝ) ^ 2 - 1))) ≤ δ ^ 2 →
-      ∃ i_star : Fin D'ens.m,
-        0 < D'ens.w i_star ∧
-        ∀ a : Fin M,
-          let V_star := ((Real.sqrt ((d' : ℝ) / (D' : ℝ)) : ℝ) : ℂ) • (P' * D'ens.U i_star)
-          frobNorm ((V_star * (Wfam a).W)ᴴ * (V_star * (Wfam a).W) - 1) ≤ δ := by
-    intro d' D' k' M hd' hD' D'ens P' hP' Wfam δ hδ0 hth
-    let V := fun i : Fin D'ens.m =>
-      ((Real.sqrt ((d' : ℝ) / (D' : ℝ)) : ℝ) : ℂ) • (P' * D'ens.U i)
-    let err : Fin D'ens.m → ℝ := fun i =>
-      ∑ a : Fin M, frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1)
-    have havg : ∑ i : Fin D'ens.m, D'ens.w i * err i ≤ δ ^ 2 := by
-      have hswap : ∑ i : Fin D'ens.m, D'ens.w i * err i =
-          ∑ a : Fin M, ∑ i : Fin D'ens.m,
-            D'ens.w i * frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1) := by
-        dsimp only [err]; simp_rw [Finset.mul_sum]; exact Finset.sum_comm
-      rw [hswap]
-      have hsum_eq : ∑ a : Fin M, ∑ i : Fin D'ens.m,
-            D'ens.w i * frobNormSq ((V i * (Wfam a).W)ᴴ * (V i * (Wfam a).W) - 1) =
-          (M : ℝ) * (((k' : ℝ) * ((d' : ℝ) - (D' : ℝ)) * ((d' : ℝ) * (k' : ℝ) - 1)) /
-            ((D' : ℝ) * ((d' : ℝ) ^ 2 - 1))) := by
-        calc
-          _ = ∑ _a : Fin M, (((k' : ℝ) * ((d' : ℝ) - (D' : ℝ)) * ((d' : ℝ) * (k' : ℝ) - 1)) /
-                ((D' : ℝ) * ((d' : ℝ) ^ 2 - 1))) :=
-              Finset.sum_congr rfl fun a _ =>
-                twoDesign_subspace_decoupling_eq hd' hD' D'ens P' hP' (Wfam a)
-          _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      rw [hsum_eq]; exact hth
-    have hex : ∃ i_star : Fin D'ens.m, 0 < D'ens.w i_star ∧ err i_star ≤ δ ^ 2 := by
-      by_contra hall; push Not at hall
-      have hpos_ex : ∃ i₀ : Fin D'ens.m, 0 < D'ens.w i₀ := by
-        by_contra hno; push Not at hno
-        have hz : ∑ i : Fin D'ens.m, D'ens.w i = 0 :=
-          Finset.sum_eq_zero fun i _ => le_antisymm (hno i) (D'ens.w_nonneg i)
-        linarith [D'ens.w_sum]
-      obtain ⟨i₀, hi₀⟩ := hpos_ex
-      have hgt : δ ^ 2 < ∑ i : Fin D'ens.m, D'ens.w i * err i := by
-        calc
-          δ ^ 2 = ∑ i : Fin D'ens.m, D'ens.w i * δ ^ 2 := by
-            rw [← Finset.sum_mul, D'ens.w_sum, one_mul]
-          _ < ∑ i : Fin D'ens.m, D'ens.w i * err i := by
-            refine Finset.sum_lt_sum (fun i _ => ?_)
-              ⟨i₀, Finset.mem_univ i₀, mul_lt_mul_of_pos_left (hall i₀ hi₀) hi₀⟩
-            by_cases hpos : 0 < D'ens.w i
-            · exact mul_le_mul_of_nonneg_left (hall i hpos).le hpos.le
-            · have hz : D'ens.w i = 0 := le_antisymm (le_of_not_gt hpos) (D'ens.w_nonneg i)
-              simp [hz]
-      linarith
-    obtain ⟨i_star, hi_pos, hi_err⟩ := hex
-    refine ⟨i_star, hi_pos, fun a => ?_⟩
-    have hle : frobNormSq ((V i_star * (Wfam a).W)ᴴ * (V i_star * (Wfam a).W) - 1) ≤ err i_star :=
-      Finset.single_le_sum (f := fun b : Fin M => frobNormSq ((V i_star * (Wfam b).W)ᴴ * (V i_star * (Wfam b).W) - 1))
-        (fun _ _ => frobNormSq_nonneg _) (Finset.mem_univ a)
-    unfold frobNorm
-    exact Real.sqrt_le_iff.mpr ⟨hδ0, hle.trans hi_err⟩
   refine ⟨twoDesign_subspace_decoupling_eq hd hD D P_D hP W,
     twoDesign_subspace_decoupling_lt hd hD hDd.le hk hkd, ?_,
-    fun Wfam _ hδ0 hth => hunion hd hD D P_D hP Wfam hδ0 hth, ?_⟩
-  · intro hlt r s Φ R hfac
-    obtain ⟨r₁, r₂, Φ_in, Φ_out, heq⟩ := hfac
-    have hle : entanglementFidelity hk (R.comp Φ) ≤ ((D_wall : ℝ) / (k : ℝ)) ^ 2 := by
-      have hf : entanglementFidelity hk (R.comp Φ) =
-          entanglementFidelity hk ((R.comp Φ_out).comp Φ_in) :=
-        entanglementFidelity_eq_of_apply_eq hk fun ρ => by
-          simp only [KrausChannel.comp_apply, heq]
-      rw [hf]; exact entanglementFidelity_bottleneck_le hk hD Φ_in (R.comp Φ_out)
-    have hlt1 : ((D_wall : ℝ) / (k : ℝ)) ^ 2 < 1 := by
-      have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
-      have h1 : (D_wall : ℝ) / (k : ℝ) < 1 := (div_lt_one hk_pos).mpr (by exact_mod_cast hlt)
-      have h0 : 0 ≤ (D_wall : ℝ) / (k : ℝ) := by positivity
-      nlinarith
-    exact ⟨hle, hlt1⟩
-  · obtain ⟨i_star, hi_pos, hi_bound⟩ :=
-      hunion (by decide : 2 ≤ 8) (by decide : 0 < 7) pauliSL2F8TwoDesign proj7_8
-        proj7_8_coisometry coordPlane8_2 (δ := (8 / 15 : ℝ)) (by norm_num) (by norm_num)
-    refine ⟨pauliSL2F8TwoDesign, i_star, rfl, by decide, hi_pos, fun a => ?_⟩
-    have hf := hi_bound a
-    refine ⟨hf, ?_⟩
-    let A_a := (((Real.sqrt ((8 : ℝ) / (7 : ℝ)) : ℝ) : ℂ) • (proj7_8 * pauliSL2F8TwoDesign.U i_star)) *
-      (coordPlane8_2 a).W
-    obtain ⟨⟨Φ_EFT, hΦ⟩, hrec⟩ := near_isometry_pinned_encoder_recoverable
-      (by decide : 0 < 7) (by decide : 0 < 2) A_a (δ := (8 / 15 : ℝ))
-      (by norm_num) (by norm_num) hf
-    obtain ⟨R_EFT, hfe⟩ := hrec Φ_EFT hΦ
-    have hnum : (7 / 23 : ℝ) = (1 - (8 / 15 : ℝ)) / (1 + (8 / 15 : ℝ)) := by norm_num
-    exact ⟨Φ_EFT, R_EFT, hΦ, hnum ▸ hfe⟩
+    fun Wfam _ hδ0 hth => union_bound_exists_twoDesign hd hD D P_D hP Wfam hδ0 hth,
+    ⟨pauliSL2F8TwoDesign, pauliSL2F8TwoDesign_overcomplete_witness⟩⟩
+  intro hlt r s Φ R hfac
+  obtain ⟨r₁, r₂, Φ_in, Φ_out, heq⟩ := hfac
+  have hle : entanglementFidelity hk (R.comp Φ) ≤ ((D_wall : ℝ) / (k : ℝ)) ^ 2 := by
+    have hf : entanglementFidelity hk (R.comp Φ) =
+        entanglementFidelity hk ((R.comp Φ_out).comp Φ_in) :=
+      entanglementFidelity_eq_of_apply_eq hk fun ρ => by
+        simp only [KrausChannel.comp_apply, heq]
+    rw [hf]; exact entanglementFidelity_bottleneck_le hk hD Φ_in (R.comp Φ_out)
+  have hlt1 : ((D_wall : ℝ) / (k : ℝ)) ^ 2 < 1 := by
+    have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    have h1 : (D_wall : ℝ) / (k : ℝ) < 1 := (div_lt_one hk_pos).mpr (by exact_mod_cast hlt)
+    have h0 : 0 ≤ (D_wall : ℝ) / (k : ℝ) := by positivity
+    nlinarith
+  exact ⟨hle, hlt1⟩
 
 end QIG
 end
