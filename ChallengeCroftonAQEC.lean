@@ -325,23 +325,21 @@ theorem mem_addrs_iff_subtreeAt_isSome (t : BondTree) (path : List ℕ) :
 theorem edgeBondAt_ge_two {t : BondTree} (hge : t.AllBondGeTwo)
     {path : List ℕ} (hm : path ∈ t.addrs) (hne : path ≠ []) : 2 ≤ t.edgeBondAt path := by
   induction t using BondTree.ind generalizing path with
-  | leaf _ => cases path with | nil => exact absurd rfl hne | cons _ _ => simp [addrs] at hm
+  | leaf _ =>
+    cases path with | nil => exact absurd rfl hne | cons _ _ => exact False.elim (List.cons_ne_nil _ _ (List.mem_singleton.mp hm))
   | node ch ih =>
     rw [allBondGeTwo_node] at hge
-    cases path with
-    | nil => exact absurd rfl hne
-    | cons i rest =>
+    cases path with | nil => exact absurd rfl hne | cons i rest =>
       rw [mem_addrs_iff_subtreeAt_isSome] at hm; simp only [subtreeAt] at hm
       cases hget : ch[i]? with
-      | none => simp [hget] at hm
+      | none => rw [hget] at hm; exact False.elim (Bool.false_ne_true hm)
       | some p =>
         rw [hget] at hm
         have hi : i < ch.length := (List.getElem?_eq_some_iff.mp hget).1
         have hp_mem : p ∈ ch := by rw [List.getElem?_eq_getElem hi] at hget; exact (Option.some.inj hget) ▸ List.getElem_mem hi
         simp only [edgeBondAt, hget]
-        cases rest with
-        | nil => exact (hge p hp_mem).1
-        | cons j rest' => exact ih p hp_mem (hge p hp_mem).2 ((mem_addrs_iff_subtreeAt_isSome p.2 _).mpr hm) (by simp)
+        cases rest with | nil => exact (hge p hp_mem).1 | cons _ _ =>
+          exact ih p hp_mem (hge p hp_mem).2 ((mem_addrs_iff_subtreeAt_isSome p.2 _).mpr hm) (List.cons_ne_nil _ _)
 
 abbrev Vertex (t : BondTree) := {p : List ℕ // p ∈ t.addrs}
 def rootVertex (t : BondTree) : t.Vertex := ⟨[], t.nil_mem_addrs⟩
@@ -362,7 +360,7 @@ def isLeafVertex (t : BondTree) (v : t.Vertex) : Bool :=
 def edgeWeight (t : BondTree) (e : Sym2 t.Vertex) : ℝ :=
   let u := e.out.1
   let v := e.out.2
-  Real.logb 2 (t.edgeBondAt (if u.1.length < v.1.length then v.1 else u.1) : ℝ)
+  Real.logb ((2 : ℕ) : ℝ) (t.edgeBondAt (if u.1.length < v.1.length then v.1 else u.1) : ℝ)
 
 def leafVertices (t : BondTree) (A : Finset ℕ) : Finset t.Vertex :=
   Finset.univ.filter fun v : t.Vertex =>
@@ -398,7 +396,8 @@ theorem edgeWeight_pos {t : BondTree} (hge : t.AllBondGeTwo)
     by_cases h : e.out.1.1.length < e.out.2.1.length
     · rw [ite_eq_left h]; exact e.out.2.2
     · rw [ite_eq_right h]; exact e.out.1.2
-  exact Real.logb_pos (by norm_num) (by exact_mod_cast lt_of_lt_of_le (by decide : 1 < 2) (edgeBondAt_ge_two hge hm_mem hne))
+  exact Real.logb_pos (Nat.one_lt_cast.mpr Nat.one_lt_two)
+    (Nat.one_lt_cast.mpr (lt_of_lt_of_le Nat.one_lt_two (edgeBondAt_ge_two hge hm_mem hne)))
 
 def toWeightedGraph (t : BondTree) (hge : t.AllBondGeTwo) : WeightedBoundaryGraph t.Vertex where
   G := t.toSimpleGraph
@@ -685,8 +684,7 @@ theorem binaryDepth2Tree_allBondGeTwo : binaryDepth2Tree.AllBondGeTwo :=
   ⟨le_refl 2, ⟨le_refl 2, trivial, le_refl 2, trivial, trivial⟩,
    le_refl 2, ⟨le_refl 2, trivial, le_refl 2, trivial, trivial⟩, trivial⟩
 
-theorem binaryDepth2Tree_isInternal : binaryDepth2Tree.IsInternal := by
-  simp [binaryDepth2Tree, BondTree.IsInternal]
+theorem binaryDepth2Tree_isInternal : binaryDepth2Tree.IsInternal := List.cons_ne_nil _ _
 
 def binaryDepth2IsometricNet : TreeIsometricNet binaryDepth2Tree 4 :=
   .node (idCodeIsometry 4)

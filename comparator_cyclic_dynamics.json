@@ -2,9 +2,9 @@
   "challenge_module": "ChallengeCyclicDynamics",
   "solution_module": "SolutionCyclicDynamics",
   "theorem_names": [
-    "QIG.cyclic_graph_bottleneck_and_pentagon_overlapping_wedges",
-    "QIG.looped_scrambling_contraction_and_rankguard_collapse",
-    "QIG.looped_horizon_multi_observer_eft_duality"
+    "QIG.cyclic_cp_cut_regauging_and_wheel5_bottleneck",
+    "QIG.pentagon_code_overlapping_wedges_and_decoupling",
+    "QIG.looped_scrambling_contraction_and_multi_subspace_distortion"
   ],
   "permitted_axioms": [
     "propext",

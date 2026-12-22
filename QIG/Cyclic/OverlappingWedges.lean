@@ -1,38 +1,35 @@
 module
 
 public import QIG.AQEC.TreeCapacityDuality
+public import QIG.OperatorLogConvexity
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Arbitrary Cyclic Graph Cut-Certificate Bottlenecks and the `[[5,1,3]]` Overlapping-Wedge Code
+# Cyclic Graph CP-to-CPTP Cut Regauging, `wheel5Graph`, and the `[[5,1,3]]` Code
 
 Extends the tree-based Crofton–AQEC capacity duality of `QIG.AQEC.TreeCapacityDuality` beyond
-acyclic graphs (zero max-flow / Menger dependency, zero `MeasureTheory`):
+acyclic graphs (zero max-flow / Menger dependency, zero Haar `MeasureTheory`):
 
-1. **Arbitrary Cyclic Graph Cut-Certificate Bottleneck:**
-   For any finite (possibly cyclic) `WeightedBoundaryGraph V` equipped with edge bond dimensions
-   `bondDim : Sym2 V → ℕ` (`2 ≤ bondDim e` and `weight e = log₂ (bondDim e)` on `edgeFinset`):
-   - `cutBondCapacity W bondDim U := ∏ e ∈ vertexCutEdges W U, bondDim e`.
-   - `cyclic_single_cut_bottleneck`: any bulk-to-region channel factoring across a separating
-     vertex cut `U` satisfies `F_e(R ∘ Φ) ≤ (cutBondCapacity U / d)^2`.
-   - `cyclic_minCut_bottleneck`: if `Φ` admits a cut factorization across every separating cut `U`
-     (`root ∉ U ∧ A ⊆ U`), then `F_e(R ∘ Φ) ≤ 2 ^ (2 * (bulkToRegionMinCut W root A - log₂ d))`.
-   - Non-vacuous cyclic witness `cycle5Graph : SimpleGraph (Fin 5)` proving `¬ cycle5Graph.IsTree`.
-
-2. **Concrete Cyclic `[[5,1,3]]` Laflamme Perfect Code (`pentagonCode513 : CodeIsometry 32 2`):**
-   - Exact 5-qubit stabilizer encoding (`Wᴴ * W = I_2`, verified over `ℤ` via kernel `decide`,
-     zero `native_decide`).
-   - **Simultaneous Overlapping 3-Wedge Exact Recovery:** for every cyclic 3-qubit wedge
-     `{j, j+1, j+2 mod 5}` (`j : Fin 5`), tracing out the complementary 2 qubits admits an
-     explicit 4-Kraus CPTP recovery achieving `entanglementFidelity = 1`.
-   - **2-Wedge Zero-Information Decoupling:** for every cyclic 2-qubit overlap `{j, j+1 mod 5}`
-     (`j : Fin 5`), tracing out the remaining 3 qubits sends every operator `ρ : Matrix (Fin 2) (Fin 2) ℂ`
-     to `((4 : ℂ)⁻¹ * ρ.trace) • 1` (constant complementary channel).
+1. **CP-to-CPTP Cut Regauging (`cp_cut_regauging_factorsThroughCut`):**
+   Given arbitrary Kraus operator families `K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ` and
+   `L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ` (`0 < d, 0 < D, 0 < D_A`) whose *composite* map
+   is trace-preserving (`∑ j, ∑ l, (L l * K j)ᴴ * (L l * K j) = 1`), without assuming `K` or `L`
+   is individually trace-preserving, regauging via `B := ∑ l, (L l)ᴴ * L l` (`B^{1/2}` and
+   pseudoinverse `B^{+1/2}` plus null-space reset onto `|0⟩_{D_A}`) produces strictly
+   trace-preserving `KrausChannel`s `Φ_in : Fin d → Fin D` and `Φ_out : Fin D → Fin D_A` whose
+   composition equals the original composite channel, yielding `F_e(R ∘ Φ_composite) ≤ (D / d)^2`.
+2. **Arbitrary Cyclic Graph Cut-Certificate Bottleneck & `wheel5Graph` (`d = 64 > 32`):**
+   Proves `¬ wheel5Graph.G.IsTree`, exact `bulkToRegionMinCut = 5` on 3-wedges and `4` on 2-wedges,
+   derived factorization across every separating cut for any `Wheel5SpokeNet`, and the super-threshold
+   `d = 64` bottleneck witness `F_e ≤ 1 / 4 < 1`.
+3. **Standalone Cyclic `[[5,1,3]]` Laflamme Perfect Code (`pentagonCode513 : CodeIsometry 32 2`):**
+   Separate theorem establishing simultaneous exact recovery (`F_e = 1`) on all 5 overlapping
+   3-qubit cyclic wedges and exact constant decoupling `(Tr ρ / 4) I_4` on all 5 2-qubit overlaps.
 -/
 
 @[expose] public section
 noncomputable section
-open scoped BigOperators Classical Matrix
+open scoped BigOperators Classical Matrix ComplexOrder
 
 namespace QIG
 
@@ -655,15 +652,793 @@ theorem pentagon_keep2_decoupled (j : Fin 5) (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
   · simp [ho]
 
 /-!
-## 3. Consolidated Flagship Theorem (Module 1)
+## 3. Concrete Cyclic 5-Wheel Graph & Derived Cut Factorization
 -/
 
-/-- **Flagship 1 (`v0.5.0`):** Combines (1) the arbitrary cyclic graph `bulkToRegionMinCut`
-bottleneck without max-flow/Menger, (2) the concrete non-tree witness `¬ cycle5Graph.IsTree`,
-and (3) existence of the cyclic `[[5,1,3]]` code achieving simultaneous exact recovery
-(`F_e = 1`) on all 5 overlapping 3-qubit cyclic wedges while completely decoupling every
-2-qubit cyclic overlap (`Tr_{3}(W ρ Wᴴ) = (Tr ρ / 4) I_4`). -/
-theorem cyclic_graph_bottleneck_and_pentagon_overlapping_wedges :
+/-- Purely decidable adjacency relation for the 6-vertex cyclic 5-wheel graph `W_5`. -/
+def wheel5Adj : Option (Fin 5) → Option (Fin 5) → Prop
+  | none, some _ => True
+  | some _, none => True
+  | some i, some j => (i.val + 1) % 5 = j.val ∨ (j.val + 1) % 5 = i.val
+  | none, none => False
+
+instance : DecidableRel wheel5Adj := fun u v =>
+  match u, v with
+  | none, some _ => isTrue trivial
+  | some _, none => isTrue trivial
+  | none, none => isFalse id
+  | some i, some j => inferInstanceAs (Decidable ((i.val + 1) % 5 = j.val ∨ (j.val + 1) % 5 = i.val))
+
+theorem wheel5_irrefl : ∀ v : Option (Fin 5), ¬ wheel5Adj v v := by
+  decide
+
+/-- Concrete 6-vertex cyclic 5-wheel graph `W_5` on `Option (Fin 5)`:
+`none` is the central bulk vertex, `some j` (`j : Fin 5`) are the 5 boundary rim vertices,
+connected by 5 radial spokes and a 5-cycle rim, all with bond dimension `2` (`weight = log₂ 2 = 1`). -/
+def wheel5SimpleGraph : SimpleGraph (Option (Fin 5)) where
+  Adj := wheel5Adj
+  symm := ⟨fun u v h => by
+    cases u with
+    | none => cases v <;> exact h
+    | some _ =>
+      cases v with
+      | none => exact h
+      | some _ => exact Or.symm h⟩
+  loopless := ⟨wheel5_irrefl⟩
+
+instance : DecidableRel wheel5SimpleGraph.Adj := inferInstanceAs (DecidableRel wheel5Adj)
+
+def wheel5Graph : WeightedBoundaryGraph (Option (Fin 5)) where
+  G := wheel5SimpleGraph
+  leaves := Finset.univ.image some
+  weight _ := Real.logb ((2 : ℕ) : ℝ) ((2 : ℕ) : ℝ)
+  weight_pos _ _ := Real.logb_pos (Nat.one_lt_cast.mpr Nat.one_lt_two)
+    (Nat.one_lt_cast.mpr Nat.one_lt_two)
+
+/-- Uniform bond dimension `2` on every edge of `wheel5Graph`. -/
+def wheel5BondDim (_e : Sym2 (Option (Fin 5))) : ℕ := 2
+
+theorem wheel5BondDim_ge_two : ∀ e ∈ wheel5Graph.G.edgeFinset, 2 ≤ wheel5BondDim e :=
+  fun _ _ => le_rfl
+
+theorem wheel5Graph_weight_eq_logb :
+    ∀ e ∈ wheel5Graph.G.edgeFinset, wheel5Graph.weight e = Real.logb 2 (wheel5BondDim e : ℝ) :=
+  fun _ _ => rfl
+
+theorem wheel5Graph_weight_eq_one (e : Sym2 (Option (Fin 5))) :
+    wheel5Graph.weight e = 1 :=
+  Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)
+
+/-- `wheel5Graph` contains cycles (e.g. `some 0 - none - some 1 - some 0`), hence is not a tree. -/
+theorem not_isTree_wheel5Graph : ¬ wheel5Graph.G.IsTree := by
+  intro hT
+  have h0n : wheel5SimpleGraph.Adj (some 0) none := trivial
+  have hn1 : wheel5SimpleGraph.Adj none (some 1) := trivial
+  have h01 : wheel5SimpleGraph.Adj (some 0) (some 1) := Or.inl (by decide)
+  let p1 : wheel5SimpleGraph.Walk (some 0) (some 1) := .cons h0n (.cons hn1 .nil)
+  let p2 : wheel5SimpleGraph.Walk (some 0) (some 1) := .cons h01 .nil
+  have hp1 : p1.IsPath := by
+    refine SimpleGraph.Walk.IsPath.mk' ?_
+    change [some (0 : Fin 5), none, some 1].Nodup
+    decide
+  have hp2 : p2.IsPath := by
+    refine SimpleGraph.Walk.IsPath.mk' ?_
+    change [some (0 : Fin 5), some 1].Nodup
+    decide
+  have heq : p1 = p2 := hT.existsUnique_path (some 0) (some 1) |>.unique hp1 hp2
+  have hlen : p1.length = p2.length := congrArg SimpleGraph.Walk.length heq
+  simp [p1, p2] at hlen
+
+/-- Vertex set of the cyclic 3-qubit wedge `{some j, some (j+1), some (j+2)}` in `wheel5Graph`. -/
+def wedge3Verts (j : Fin 5) : Finset (Option (Fin 5)) :=
+  {some (shift5 j 0), some (shift5 j 1), some (shift5 j 2)}
+
+/-- Vertex set of the cyclic 2-qubit overlap `{some j, some (j+1)}` in `wheel5Graph`. -/
+def wedge2Verts (j : Fin 5) : Finset (Option (Fin 5)) :=
+  {some (shift5 j 0), some (shift5 j 1)}
+
+theorem wheel5_cut_measure_eq_card (U : Finset (Option (Fin 5))) :
+    croftonMeasure wheel5Graph (vertexCutEdges wheel5Graph U) =
+      ((vertexCutEdges wheel5Graph U).card : ℝ) := by
+  rw [croftonMeasure, Finset.inter_eq_left.mpr (vertexCutEdges_subset_edgeFinset _ _)]
+  simp_rw [wheel5Graph_weight_eq_one]
+  simp
+
+private theorem wheel5_edge_mem_cut {U : Finset (Option (Fin 5))} {u v : Option (Fin 5)}
+    (hadj : wheel5Adj u v) (hcross : (u ∈ U) ≠ (v ∈ U)) :
+    s(u, v) ∈ vertexCutEdges wheel5Graph U :=
+  Finset.mem_filter.mpr ⟨SimpleGraph.mem_edgeFinset.mpr (show s(u, v) ∈ wheel5Graph.G.edgeSet from hadj),
+    (edgeCrosses_mk_iff U u v).mpr hcross⟩
+
+private theorem wheel5_card_pair_ne {a b c d e : Sym2 (Option (Fin 5))}
+    (h1 : a ≠ b) (h2 : a ≠ c) (h3 : a ≠ d) (h4 : a ≠ e)
+    (h5 : b ≠ c) (h6 : b ≠ d) (h7 : b ≠ e)
+    (h8 : c ≠ d) (h9 : c ≠ e) (h10 : d ≠ e) :
+    ({a, b, c, d, e} : Finset (Sym2 (Option (Fin 5)))).card = 5 := by
+  simp [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
+
+private theorem wheel5_card_quad_ne {a b c d : Sym2 (Option (Fin 5))}
+    (h1 : a ≠ b) (h2 : a ≠ c) (h3 : a ≠ d)
+    (h4 : b ≠ c) (h5 : b ≠ d) (h6 : c ≠ d) :
+    ({a, b, c, d} : Finset (Sym2 (Option (Fin 5)))).card = 4 := by
+  simp [h1, h2, h3, h4, h5, h6]
+
+private theorem wheel5_spoke_ne_spoke {i j : Fin 5} (h : i ≠ j) :
+    (s(none, some i) : Sym2 (Option (Fin 5))) ≠ s(none, some j) := by
+  intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩
+  · exact h (Option.some.inj h2)
+  · cases h1
+
+private theorem wheel5_spoke_ne_rim (i a b : Fin 5) :
+    (s(none, some i) : Sym2 (Option (Fin 5))) ≠ s(some a, some b) := by
+  intro heq; rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> cases h1
+
+private theorem shift5_ne : ∀ (j : Fin 5) (a b : Fin 5), a ≠ b → shift5 j a.val ≠ shift5 j b.val := by
+  decide
+
+private theorem wheel5_rim_adj : ∀ j : Fin 5,
+    wheel5Adj (some (shift5 j 2)) (some (shift5 j 3)) ∧
+    wheel5Adj (some (shift5 j 3)) (some (shift5 j 4)) ∧
+    wheel5Adj (some (shift5 j 4)) (some (shift5 j 0)) ∧
+    wheel5Adj (some (shift5 j 1)) (some (shift5 j 2)) := by
+  decide
+
+theorem wheel5_cut_card_ge_five_of_wedge3 (j : Fin 5) (U : Finset (Option (Fin 5)))
+    (hn : none ∉ U) (hw : wedge3Verts j ⊆ U) :
+    5 ≤ (vertexCutEdges wheel5Graph U).card := by
+  have h0 : some (shift5 j 0) ∈ U := hw (by simp [wedge3Verts])
+  have h1 : some (shift5 j 1) ∈ U := hw (by simp [wedge3Verts])
+  have h2 : some (shift5 j 2) ∈ U := hw (by simp [wedge3Verts])
+  have hradj := wheel5_rim_adj j
+  have hne01 : shift5 j 0 ≠ shift5 j 1 := shift5_ne j 0 1 (by decide)
+  have hne02 : shift5 j 0 ≠ shift5 j 2 := shift5_ne j 0 2 (by decide)
+  have hne03 : shift5 j 0 ≠ shift5 j 3 := shift5_ne j 0 3 (by decide)
+  have hne04 : shift5 j 0 ≠ shift5 j 4 := shift5_ne j 0 4 (by decide)
+  have hne12 : shift5 j 1 ≠ shift5 j 2 := shift5_ne j 1 2 (by decide)
+  have hne13 : shift5 j 1 ≠ shift5 j 3 := shift5_ne j 1 3 (by decide)
+  have hne14 : shift5 j 1 ≠ shift5 j 4 := shift5_ne j 1 4 (by decide)
+  have hne23 : shift5 j 2 ≠ shift5 j 3 := shift5_ne j 2 3 (by decide)
+  have hne24 : shift5 j 2 ≠ shift5 j 4 := shift5_ne j 2 4 (by decide)
+  have hne34 : shift5 j 3 ≠ shift5 j 4 := shift5_ne j 3 4 (by decide)
+  have hm0 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 0)) trivial (by simp [hn, h0])
+  have hm1 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 1)) trivial (by simp [hn, h1])
+  have hm2 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 2)) trivial (by simp [hn, h2])
+  by_cases h3 : some (shift5 j 3) ∈ U <;> by_cases h4 : some (shift5 j 4) ∈ U
+  · have hm3 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 3)) trivial (by simp [hn, h3])
+    have hm4 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 4)) trivial (by simp [hn, h4])
+    have hcard := wheel5_card_pair_ne
+      (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02) (wheel5_spoke_ne_spoke hne03) (wheel5_spoke_ne_spoke hne04)
+      (wheel5_spoke_ne_spoke hne12) (wheel5_spoke_ne_spoke hne13) (wheel5_spoke_ne_spoke hne14)
+      (wheel5_spoke_ne_spoke hne23) (wheel5_spoke_ne_spoke hne24) (wheel5_spoke_ne_spoke hne34)
+    calc
+      5 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+            s(none, some (shift5 j 3)), s(none, some (shift5 j 4))} : Finset (Sym2 (Option (Fin 5)))).card :=
+        hcard.symm
+      _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
+  · have hm3 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 3)) trivial (by simp [hn, h3])
+    have hmr := wheel5_edge_mem_cut (U := U) hradj.2.2.1 (by simp [h4, h0])
+    have hcard := wheel5_card_pair_ne
+      (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02) (wheel5_spoke_ne_spoke hne03)
+      (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 4) (shift5 j 0))
+      (wheel5_spoke_ne_spoke hne12) (wheel5_spoke_ne_spoke hne13)
+      (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 4) (shift5 j 0))
+      (wheel5_spoke_ne_spoke hne23)
+      (wheel5_spoke_ne_rim (shift5 j 2) (shift5 j 4) (shift5 j 0))
+      (wheel5_spoke_ne_rim (shift5 j 3) (shift5 j 4) (shift5 j 0))
+    calc
+      5 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+            s(none, some (shift5 j 3)), s(some (shift5 j 4), some (shift5 j 0))} : Finset (Sym2 (Option (Fin 5)))).card :=
+        hcard.symm
+      _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
+  · have hm4 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 4)) trivial (by simp [hn, h4])
+    have hmr := wheel5_edge_mem_cut (U := U) hradj.1 (by simp [h2, h3])
+    have hcard := wheel5_card_pair_ne
+      (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02) (wheel5_spoke_ne_spoke hne04)
+      (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_spoke hne12) (wheel5_spoke_ne_spoke hne14)
+      (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_spoke hne24)
+      (wheel5_spoke_ne_rim (shift5 j 2) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_rim (shift5 j 4) (shift5 j 2) (shift5 j 3))
+    calc
+      5 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+            s(none, some (shift5 j 4)), s(some (shift5 j 2), some (shift5 j 3))} : Finset (Sym2 (Option (Fin 5)))).card :=
+        hcard.symm
+      _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
+  · have hmr1 := wheel5_edge_mem_cut (U := U) hradj.1 (by simp [h2, h3])
+    have hmr2 := wheel5_edge_mem_cut (U := U) hradj.2.2.1 (by simp [h4, h0])
+    have hrim_ne : (s(some (shift5 j 2), some (shift5 j 3)) : Sym2 (Option (Fin 5))) ≠
+        s(some (shift5 j 4), some (shift5 j 0)) := by
+      intro heq; rcases Sym2.eq_iff.mp heq with ⟨h1', _⟩ | ⟨h1', _⟩
+      · exact hne24 (Option.some.inj h1')
+      · exact hne02 (Option.some.inj h1').symm
+    have hcard := wheel5_card_pair_ne
+      (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02)
+      (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 4) (shift5 j 0))
+      (wheel5_spoke_ne_spoke hne12)
+      (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 4) (shift5 j 0))
+      (wheel5_spoke_ne_rim (shift5 j 2) (shift5 j 2) (shift5 j 3))
+      (wheel5_spoke_ne_rim (shift5 j 2) (shift5 j 4) (shift5 j 0)) hrim_ne
+    calc
+      5 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+            s(some (shift5 j 2), some (shift5 j 3)), s(some (shift5 j 4), some (shift5 j 0))} : Finset (Sym2 (Option (Fin 5)))).card :=
+        hcard.symm
+      _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
+
+theorem wheel5_cutCap_wedge3_ge_32 (j : Fin 5) (U : Finset (Option (Fin 5)))
+    (hn : none ∉ U) (hw : wedge3Verts j ⊆ U) :
+    32 ≤ cutBondCapacity wheel5Graph wheel5BondDim U := by
+  unfold cutBondCapacity wheel5BondDim
+  rw [Finset.prod_const]
+  exact Nat.pow_le_pow_right (by decide : 0 < 2) (wheel5_cut_card_ge_five_of_wedge3 j U hn hw)
+
+/-- Exact bulk-to-3-wedge min-cut on the cyclic 5-wheel graph equals `5` (`2^5 = 32`). -/
+theorem wheel5Graph_minCut_wedge3_eq_five (j : Fin 5) :
+    bulkToRegionMinCut wheel5Graph none (wedge3Verts j)
+      (by simp [wedge3Verts]) = 5 := by
+  apply le_antisymm
+  · let U₀ : Finset (Option (Fin 5)) := Finset.univ.erase none
+    have hle := bulkToRegionMinCut_le_of_cut wheel5Graph (root := none) (A := wedge3Verts j) (U := U₀)
+      (by simp [wedge3Verts])
+      (Finset.notMem_erase none _)
+      (fun x hx => by
+        simp only [wedge3Verts, Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl | rfl <;> exact Finset.mem_erase.mpr ⟨by simp, Finset.mem_univ _⟩)
+    rw [wheel5_cut_measure_eq_card] at hle
+    have hcard : (vertexCutEdges wheel5Graph U₀).card = 5 := by
+      have hset : vertexCutEdges wheel5Graph U₀ =
+          (Finset.univ : Finset (Fin 5)).image (fun i => s(none, some i)) := by
+        ext e
+        induction e using Sym2.ind with
+        | _ a b =>
+          simp only [vertexCutEdges, Finset.mem_filter, SimpleGraph.mem_edgeFinset,
+            edgeCrosses_mk_iff, Finset.mem_image, Finset.mem_univ, true_and]
+          cases a <;> cases b <;> simp [wheel5Graph, wheel5SimpleGraph, wheel5Adj, U₀]
+      rw [hset, Finset.card_image_of_injective]
+      · simp
+      · intro a b hab
+        rcases Sym2.eq_iff.mp hab with ⟨_, h⟩ | ⟨h, _⟩
+        · exact Option.some.inj h
+        · cases h
+    rw [hcard] at hle; norm_num at hle; exact hle
+  · refine Finset.le_inf' _ _ fun U hU => ?_
+    have ⟨hn, hw⟩ := (Finset.mem_filter.mp hU).2
+    rw [wheel5_cut_measure_eq_card]
+    exact_mod_cast wheel5_cut_card_ge_five_of_wedge3 j U hn hw
+
+/-- Exact bulk-to-2-wedge min-cut on the cyclic 5-wheel graph equals `4` (`2^4 = 16`). -/
+theorem wheel5Graph_minCut_wedge2_eq_four (j : Fin 5) :
+    bulkToRegionMinCut wheel5Graph none (wedge2Verts j)
+      (by simp [wedge2Verts]) = 4 := by
+  apply le_antisymm
+  · let U₀ : Finset (Option (Fin 5)) := wedge2Verts j
+    have hle := bulkToRegionMinCut_le_of_cut wheel5Graph (root := none) (A := wedge2Verts j) (U := U₀)
+      (by simp [wedge2Verts])
+      (by simp [U₀, wedge2Verts]) (Finset.Subset.refl _)
+    rw [wheel5_cut_measure_eq_card] at hle
+    have hcard : (vertexCutEdges wheel5Graph U₀).card = 4 := by
+      have hradj := wheel5_rim_adj j
+      have hne01 : shift5 j 0 ≠ shift5 j 1 := shift5_ne j 0 1 (by decide)
+      have hset : vertexCutEdges wheel5Graph U₀ =
+          {s(none, some (shift5 j 0)), s(none, some (shift5 j 1)),
+           s(some (shift5 j 1), some (shift5 j 2)), s(some (shift5 j 4), some (shift5 j 0))} := by
+        ext e
+        induction e using Sym2.ind with
+        | _ a b =>
+          simp only [vertexCutEdges, Finset.mem_filter, SimpleGraph.mem_edgeFinset,
+            edgeCrosses_mk_iff, Finset.mem_insert, Finset.mem_singleton]
+          fin_cases j <;> cases a with
+          | none => cases b with
+            | none => simp [wheel5Graph, wheel5SimpleGraph, U₀, wedge2Verts]
+            | some b => fin_cases b <;> simp [wheel5Graph, wheel5SimpleGraph, wheel5Adj, U₀, wedge2Verts, shift5]
+          | some a => cases b with
+            | none => fin_cases a <;> simp [wheel5Graph, wheel5SimpleGraph, wheel5Adj, U₀, wedge2Verts, shift5]
+            | some b => fin_cases a <;> fin_cases b <;> simp [wheel5Graph, wheel5SimpleGraph, wheel5Adj, U₀, wedge2Verts, shift5]
+      rw [hset]
+      have hrim_ne : (s(some (shift5 j 1), some (shift5 j 2)) : Sym2 (Option (Fin 5))) ≠
+          s(some (shift5 j 4), some (shift5 j 0)) := by
+        intro heq; rcases Sym2.eq_iff.mp heq with ⟨h1', _⟩ | ⟨h1', _⟩
+        · exact shift5_ne j 1 4 (by decide) (Option.some.inj h1')
+        · exact shift5_ne j 0 1 (by decide) (Option.some.inj h1').symm
+      exact wheel5_card_quad_ne
+        (wheel5_spoke_ne_spoke hne01)
+        (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 1) (shift5 j 2))
+        (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 4) (shift5 j 0))
+        (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 1) (shift5 j 2))
+        (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 4) (shift5 j 0)) hrim_ne
+    rw [hcard] at hle; norm_num at hle; exact hle
+  · refine Finset.le_inf' _ _ fun U hU => ?_
+    have ⟨hn, hw⟩ := (Finset.mem_filter.mp hU).2
+    rw [wheel5_cut_measure_eq_card]
+    have hcard : 4 ≤ (vertexCutEdges wheel5Graph U).card := by
+      have h0 : some (shift5 j 0) ∈ U := hw (by simp [wedge2Verts])
+      have h1 : some (shift5 j 1) ∈ U := hw (by simp [wedge2Verts])
+      have hradj := wheel5_rim_adj j
+      have hne01 : shift5 j 0 ≠ shift5 j 1 := shift5_ne j 0 1 (by decide)
+      have hne02 : shift5 j 0 ≠ shift5 j 2 := shift5_ne j 0 2 (by decide)
+      have hne04 : shift5 j 0 ≠ shift5 j 4 := shift5_ne j 0 4 (by decide)
+      have hne12 : shift5 j 1 ≠ shift5 j 2 := shift5_ne j 1 2 (by decide)
+      have hne14 : shift5 j 1 ≠ shift5 j 4 := shift5_ne j 1 4 (by decide)
+      have hne24 : shift5 j 2 ≠ shift5 j 4 := shift5_ne j 2 4 (by decide)
+      have hm0 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 0)) trivial (by simp [hn, h0])
+      have hm1 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 1)) trivial (by simp [hn, h1])
+      by_cases h2 : some (shift5 j 2) ∈ U <;> by_cases h4 : some (shift5 j 4) ∈ U
+      · have hm2 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 2)) trivial (by simp [hn, h2])
+        have hm4 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 4)) trivial (by simp [hn, h4])
+        have hc := wheel5_card_quad_ne
+          (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02) (wheel5_spoke_ne_spoke hne04)
+          (wheel5_spoke_ne_spoke hne12) (wheel5_spoke_ne_spoke hne14) (wheel5_spoke_ne_spoke hne24)
+        calc
+          4 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+                s(none, some (shift5 j 4))} : Finset (Sym2 (Option (Fin 5)))).card := hc.symm
+          _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl | rfl | rfl <;> assumption
+      · have hm2 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 2)) trivial (by simp [hn, h2])
+        have hmr := wheel5_edge_mem_cut (U := U) hradj.2.2.1 (by simp [h4, h0])
+        have hc := wheel5_card_quad_ne
+          (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne02)
+          (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 4) (shift5 j 0))
+          (wheel5_spoke_ne_spoke hne12)
+          (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 4) (shift5 j 0))
+          (wheel5_spoke_ne_rim (shift5 j 2) (shift5 j 4) (shift5 j 0))
+        calc
+          4 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 2)),
+                s(some (shift5 j 4), some (shift5 j 0))} : Finset (Sym2 (Option (Fin 5)))).card := hc.symm
+          _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl | rfl | rfl <;> assumption
+      · have hm4 := wheel5_edge_mem_cut (U := U) (u := none) (v := some (shift5 j 4)) trivial (by simp [hn, h4])
+        have hmr := wheel5_edge_mem_cut (U := U) hradj.2.2.2 (by simp [h1, h2])
+        have hc := wheel5_card_quad_ne
+          (wheel5_spoke_ne_spoke hne01) (wheel5_spoke_ne_spoke hne04)
+          (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 1) (shift5 j 2))
+          (wheel5_spoke_ne_spoke hne14)
+          (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 1) (shift5 j 2))
+          (wheel5_spoke_ne_rim (shift5 j 4) (shift5 j 1) (shift5 j 2))
+        calc
+          4 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)), s(none, some (shift5 j 4)),
+                s(some (shift5 j 1), some (shift5 j 2))} : Finset (Sym2 (Option (Fin 5)))).card := hc.symm
+          _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl | rfl | rfl <;> assumption
+      · have hmr1 := wheel5_edge_mem_cut (U := U) hradj.2.2.2 (by simp [h1, h2])
+        have hmr2 := wheel5_edge_mem_cut (U := U) hradj.2.2.1 (by simp [h4, h0])
+        have hrim_ne : (s(some (shift5 j 1), some (shift5 j 2)) : Sym2 (Option (Fin 5))) ≠
+            s(some (shift5 j 4), some (shift5 j 0)) := by
+          intro heq; rcases Sym2.eq_iff.mp heq with ⟨h1', _⟩ | ⟨h1', _⟩
+          · exact hne14 (Option.some.inj h1')
+          · exact hne01 (Option.some.inj h1').symm
+        have hc := wheel5_card_quad_ne
+          (wheel5_spoke_ne_spoke hne01)
+          (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 1) (shift5 j 2))
+          (wheel5_spoke_ne_rim (shift5 j 0) (shift5 j 4) (shift5 j 0))
+          (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 1) (shift5 j 2))
+          (wheel5_spoke_ne_rim (shift5 j 1) (shift5 j 4) (shift5 j 0))
+          hrim_ne
+        calc
+          4 = ({s(none, some (shift5 j 0)), s(none, some (shift5 j 1)),
+                s(some (shift5 j 1), some (shift5 j 2)), s(some (shift5 j 4), some (shift5 j 0))} : Finset (Sym2 (Option (Fin 5)))).card := hc.symm
+          _ ≤ (vertexCutEdges wheel5Graph U).card := Finset.card_le_card fun x hx => by
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl | rfl | rfl <;> assumption
+    exact_mod_cast hcard
+
+/-- A concrete CPTP channel network on the cyclic 5-wheel graph `wheel5Graph`, routing the bulk
+space `Fin d` through the 5 radial spoke qubits `(ℂ^2)^{⊗ 5} ≅ ℂ^{32}` to an output space `Fin D_A`. -/
+structure Wheel5SpokeNet (d D_A : ℕ) where
+  r_in : ℕ
+  r_out : ℕ
+  E_bulk : KrausChannel (Fin d) (Fin 32) r_in
+  E_out : KrausChannel (Fin 32) (Fin D_A) r_out
+
+def Wheel5SpokeNet.channel {d D_A : ℕ} (net : Wheel5SpokeNet d D_A) :
+    KrausChannel (Fin d) (Fin D_A) (net.r_out * net.r_in) :=
+  net.E_out.comp net.E_bulk
+
+/-- **Derived Cyclic Cut Factorization on `wheel5Graph`:**
+Every `Wheel5SpokeNet` automatically factors across **every** separating vertex cut `U` of any
+cyclic 3-wedge `wedge3Verts j` (zero external `FactorsThroughCut` premise!). -/
+theorem wheel5Net_factorsThrough_every_cut {d D_A : ℕ} (net : Wheel5SpokeNet d D_A)
+    (j : Fin 5) (U : Finset (Option (Fin 5)))
+    (hn : none ∉ U) (hw : wedge3Verts j ⊆ U) :
+    FactorsThroughCut (cutBondCapacity wheel5Graph wheel5BondDim U) net.channel.apply := by
+  have hle : 32 ≤ cutBondCapacity wheel5Graph wheel5BondDim U :=
+    wheel5_cutCap_wedge3_ge_32 j U hn hw
+  let ι : CodeIsometry (cutBondCapacity wheel5Graph wheel5BondDim U) 32 :=
+    truncCodeIsometry (cutBondCapacity wheel5Graph wheel5BondDim U) 32 hle
+  let Φ_in := (encodeChannel ι).comp net.E_bulk
+  let Φ_out := net.E_out.comp (decodeChannel (by decide : 0 < 32) ι)
+  refine ⟨_, _, Φ_in, Φ_out, fun ρ => ?_⟩
+  simp only [Wheel5SpokeNet.channel, Φ_in, Φ_out, KrausChannel.comp_apply]
+  have hdec : (decodeChannel (by decide : 0 < 32) ι).apply ((encodeChannel ι).apply (net.E_bulk.apply ρ)) =
+      net.E_bulk.apply ρ := by
+    have henc : (encodeChannel ι).apply (net.E_bulk.apply ρ) = ι.encode (net.E_bulk.apply ρ) := by
+      simp [encodeChannel, KrausChannel.apply, CodeIsometry.encode]
+    rw [henc, decodeChannel_apply_encode]
+  rw [hdec]
+
+/-- Concrete sub-threshold `Wheel5SpokeNet` instantiating the `[[5,1,3]]` Laflamme code on `wheel5Graph`
+for each overlapping 3-qubit cyclic wedge `j : Fin 5`. -/
+def pentagonWheel5Net (j : Fin 5) : Wheel5SpokeNet 2 8 where
+  r_in := 1
+  r_out := 4
+  E_bulk := encodeChannel pentagonCode513
+  E_out := fiveQubitKeep3Channel j
+
+/-- Concrete super-threshold `Wheel5SpokeNet` (`d = 64 > 32`) on `wheel5Graph`. -/
+def saturatedWheel5Net : Wheel5SpokeNet 64 64 where
+  r_in := 65
+  r_out := 1
+  E_bulk := decodeChannel (Nat.zero_lt_succ 31) (truncCodeIsometry 64 32 (Nat.le_add_right 32 32))
+  E_out := encodeChannel (truncCodeIsometry 64 32 (Nat.le_add_right 32 32))
+
+/-- Applying `cyclic_minCut_bottleneck` with the **derived** `wheel5Net_factorsThrough_every_cut`
+bounds every recovery channel on `saturatedWheel5Net` by `F_e ≤ 1 / 4 < 1`. -/
+theorem saturatedWheel5Net_fidelity_le_quarter {s : ℕ}
+    (R : KrausChannel (Fin 64) (Fin 64) s) :
+    entanglementFidelity (by decide : 0 < 64) (R.comp saturatedWheel5Net.channel) ≤ 1 / 4 := by
+  have h := cyclic_minCut_bottleneck wheel5Graph wheel5BondDim wheel5BondDim_ge_two
+    wheel5Graph_weight_eq_logb none (wedge3Verts 0) (by simp [wedge3Verts])
+    (by decide : 0 < 64) saturatedWheel5Net.channel R
+    (wheel5Net_factorsThrough_every_cut saturatedWheel5Net 0)
+  rw [wheel5Graph_minCut_wedge3_eq_five] at h
+  have hlog64 : Real.logb 2 ((64 : ℕ) : ℝ) = 6 := by
+    rw [show ((64 : ℕ) : ℝ) = (2 : ℝ) ^ (6 : ℕ) by norm_num, Real.logb_pow,
+      Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one]
+    norm_num
+  rw [hlog64] at h
+  have hrhs : (2 : ℝ) ^ (2 * ((5 : ℝ) - 6)) = 1 / 4 := by norm_num
+  rwa [hrhs] at h
+
+/-!
+## 4. CP-to-CPTP Cut Regauging Theorem
+-/
+
+/-- **CP-to-CPTP Cut Regauging Theorem:**
+Given Kraus families `K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ` and
+`L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ` (`0 < d`, `0 < D`, `0 < D_A`) whose **composite**
+`(l, j) ↦ L l * K j` is trace-preserving (with NO assumption that `K` or `L` is individually
+trace-preserving), spectral regauging by `B := ∑ l, (L l)ᴴ * L l` constructs strictly
+trace-preserving `KrausChannel`s `Φ_in : Fin d → Fin D` and `Φ_out : Fin D → Fin D_A` whose
+composition equals the original composite map, proving `FactorsThroughCut D` and
+`entanglementFidelity hd (R.comp Φ_comp) ≤ (D / d)^2`. -/
+theorem cp_cut_regauging_factorsThroughCut {d D D_A s₁ s₂ : ℕ}
+    (hd : 0 < d) (hD : 0 < D) (hDA : 0 < D_A)
+    (K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ)
+    (L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ)
+    (hTP : ∑ j : Fin s₁, ∑ l : Fin s₂, (L l * K j)ᴴ * (L l * K j) = 1) :
+    let Φ_comp : KrausChannel (Fin d) (Fin D_A) (s₂ * s₁) := {
+      K := fun idx => L (finProdFinEquiv.symm idx).1 * K (finProdFinEquiv.symm idx).2
+      trace_preserving := by
+        rw [Fintype.sum_equiv finProdFinEquiv.symm _
+          (fun q : Fin s₂ × Fin s₁ => (L q.1 * K q.2)ᴴ * (L q.1 * K q.2)) (fun _ => rfl)]
+        rw [Fintype.sum_prod_type, Finset.sum_comm]
+        exact hTP
+    }
+    FactorsThroughCut D Φ_comp.apply ∧
+    ∀ {s : ℕ} (R : KrausChannel (Fin D_A) (Fin d) s),
+      entanglementFidelity hd (R.comp Φ_comp) ≤ ((D : ℝ) / (d : ℝ)) ^ 2 := by
+  intro Φ_comp
+  let B : Matrix (Fin D) (Fin D) ℂ := ∑ l : Fin s₂, (L l)ᴴ * L l
+  have hB_psd : B.PosSemidef := by
+    have hsum : ∀ (S : Finset (Fin s₂)), (∑ l ∈ S, (L l)ᴴ * L l).PosSemidef := by
+      intro S
+      induction S using Finset.induction_on with
+      | empty => simpa using Matrix.PosSemidef.zero
+      | insert l S hl ih =>
+        rw [Finset.sum_insert hl]
+        exact (Matrix.posSemidef_conjTranspose_mul_self (L l)).add ih
+    exact hsum Finset.univ
+  have hB_herm : B.IsHermitian := hB_psd.isHermitian
+  let B_sqrt : Matrix (Fin D) (Fin D) ℂ := cfc Real.sqrt B
+  let f_pinv : ℝ → ℝ := fun x => if 0 < x then (Real.sqrt x)⁻¹ else 0
+  let f_proj : ℝ → ℝ := fun x => if 0 < x then (1 : ℝ) else 0
+  let B_pinvSqrt : Matrix (Fin D) (Fin D) ℂ := cfc f_pinv B
+  let P_B : Matrix (Fin D) (Fin D) ℂ := cfc f_proj B
+  have hBs_herm : B_sqrt.IsHermitian := isHermitian_cfc hB_herm _
+  have hBp_herm : B_pinvSqrt.IsHermitian := isHermitian_cfc hB_herm _
+  have hP_herm : P_B.IsHermitian := isHermitian_cfc hB_herm _
+  have hBs_sq : B_sqrtᴴ * B_sqrt = B := by
+    rw [hBs_herm.eq, cfc_mul_eq hB_herm Real.sqrt Real.sqrt]
+    rw [cfc_eq_conj_diagonal hB_herm (fun x : ℝ => Real.sqrt x * Real.sqrt x)]
+    have hd_eq : (fun i : Fin D => ((Real.sqrt (hB_herm.eigenvalues i) *
+        Real.sqrt (hB_herm.eigenvalues i) : ℝ) : ℂ)) =
+        fun i : Fin D => (hB_herm.eigenvalues i : ℂ) := by
+      funext i; exact_mod_cast Real.mul_self_sqrt (hB_psd.eigenvalues_nonneg i)
+    rw [hd_eq]; exact hB_herm.spectral_theorem.symm
+  have hpinv_mul_sqrt : B_pinvSqrt * B_sqrt = P_B := by
+    rw [cfc_mul_eq hB_herm f_pinv Real.sqrt]
+    rw [cfc_eq_conj_diagonal hB_herm (fun x : ℝ => f_pinv x * Real.sqrt x)]
+    dsimp only [P_B]
+    rw [cfc_eq_conj_diagonal hB_herm f_proj]
+    have hdiag_eq : (fun i : Fin D => ((f_pinv (hB_herm.eigenvalues i) * Real.sqrt (hB_herm.eigenvalues i) : ℝ) : ℂ)) =
+        fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ) := by
+      funext i; dsimp only [f_pinv, f_proj]
+      by_cases hpos : 0 < hB_herm.eigenvalues i
+      · simp only [hpos, ite_true]
+        exact_mod_cast inv_mul_cancel₀ (Real.sqrt_pos.mpr hpos).ne'
+      · simp [hpos]
+    rw [hdiag_eq]
+  have hpinv_B_pinv : B_pinvSqrtᴴ * B * B_pinvSqrt = P_B := by
+    rw [hBp_herm.eq, ← hBs_sq, hBs_herm.eq,
+      show B_pinvSqrt * (B_sqrt * B_sqrt) * B_pinvSqrt =
+          (B_pinvSqrt * B_sqrt) * (B_sqrt * B_pinvSqrt) by simp only [Matrix.mul_assoc]]
+    have hsqrt_mul_pinv : B_sqrt * B_pinvSqrt = P_B := by
+      have h := congrArg Matrix.conjTranspose hpinv_mul_sqrt
+      simpa [Matrix.conjTranspose_mul, hBs_herm.eq, hBp_herm.eq, hP_herm.eq] using h
+    rw [hpinv_mul_sqrt, hsqrt_mul_pinv, cfc_mul_eq hB_herm f_proj f_proj]
+    rw [cfc_eq_conj_diagonal hB_herm (fun x : ℝ => f_proj x * f_proj x)]
+    dsimp only [P_B]
+    rw [cfc_eq_conj_diagonal hB_herm f_proj]
+    have hdiag_eq : (fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) * f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ)) =
+        fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ) := by
+      funext i; dsimp only [f_proj]; by_cases hpos : 0 < hB_herm.eigenvalues i <;> simp [hpos]
+    rw [hdiag_eq]
+  have h1m_eq_cfc : 1 - P_B = cfc (fun x : ℝ => 1 - f_proj x) B := by
+    dsimp only [P_B]
+    rw [cfc_eq_conj_diagonal hB_herm f_proj, cfc_eq_conj_diagonal hB_herm (fun x : ℝ => 1 - f_proj x)]
+    have hU : (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ) *
+        (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ)ᴴ = 1 :=
+      Matrix.mem_unitaryGroup_iff.mp hB_herm.eigenvectorUnitary.2
+    have hdiag : (1 : Matrix (Fin D) (Fin D) ℂ) -
+        Matrix.diagonal (fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ)) =
+        Matrix.diagonal (fun i : Fin D => ((1 - f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ)) := by
+      ext i j; simp [Matrix.diagonal_apply, Matrix.one_apply]
+      by_cases h : i = j <;> simp [h]
+    calc
+      (1 : Matrix (Fin D) (Fin D) ℂ) -
+          (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ) *
+            Matrix.diagonal (fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ)) *
+            (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ)ᴴ
+        = (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ) *
+            (1 - Matrix.diagonal (fun i : Fin D => ((f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ))) *
+            (hB_herm.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
+            rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hU]
+      _ = _ := by rw [hdiag]
+  have hker_B : (1 - P_B)ᴴ * B * (1 - P_B) = 0 := by
+    rw [show (1 - P_B)ᴴ = 1 - P_B by rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hP_herm.eq]]
+    rw [h1m_eq_cfc]
+    have hB_eq : B = cfc (fun x : ℝ => x) B := by
+      rw [cfc_eq_conj_diagonal hB_herm (fun x : ℝ => x)]; exact hB_herm.spectral_theorem
+    calc
+      cfc (fun x : ℝ => 1 - f_proj x) B * B * cfc (fun x : ℝ => 1 - f_proj x) B
+        = cfc (fun x : ℝ => 1 - f_proj x) B * cfc (fun x : ℝ => x) B *
+            cfc (fun x : ℝ => 1 - f_proj x) B := by congr 2
+      _ = cfc (fun x : ℝ => (1 - f_proj x) * x * (1 - f_proj x)) B := by
+            rw [cfc_mul_eq hB_herm, cfc_mul_eq hB_herm]
+      _ = 0 := by
+            rw [cfc_eq_conj_diagonal hB_herm]
+            have hz : (fun i : Fin D => (((1 - f_proj (hB_herm.eigenvalues i)) *
+                hB_herm.eigenvalues i * (1 - f_proj (hB_herm.eigenvalues i)) : ℝ) : ℂ)) = 0 := by
+              funext i; dsimp only [f_proj]
+              have hnn := hB_psd.eigenvalues_nonneg i
+              by_cases hpos : 0 < hB_herm.eigenvalues i
+              · simp [hpos]
+              · have h0 : hB_herm.eigenvalues i = 0 := le_antisymm (le_of_not_gt hpos) hnn
+                simp [h0]
+            rw [hz]
+            change _ * Matrix.diagonal (fun _ : Fin D => (0 : ℂ)) * _ = 0
+            rw [Matrix.diagonal_zero, Matrix.mul_zero, Matrix.zero_mul]
+  have hL_ker : ∀ l : Fin s₂, L l * (1 - P_B) = 0 := by
+    have hsum0 : ∑ l : Fin s₂, frobNormSq (L l * (1 - P_B)) = 0 := by
+      have heq : ∑ l : Fin s₂, frobNormSq (L l * (1 - P_B)) =
+          Complex.re ((1 - P_B)ᴴ * B * (1 - P_B)).trace := by
+        simp_rw [frobNormSq_eq_re_trace_conjTranspose_mul]
+        rw [← Complex.re_sum, ← Matrix.trace_sum]
+        congr 2; dsimp only [B]
+        simp only [Matrix.conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
+      rw [heq, hker_B, Matrix.trace_zero, Complex.zero_re]
+    intro l
+    let M : Matrix (Fin D_A) (Fin D) ℂ := L l * (1 - P_B)
+    have hle_sum : frobNormSq M ≤ ∑ l' : Fin s₂, frobNormSq (L l' * (1 - P_B)) :=
+      Finset.single_le_sum (f := fun l' : Fin s₂ => frobNormSq (L l' * (1 - P_B)))
+        (fun _ _ => frobNormSq_nonneg _) (Finset.mem_univ l)
+    have h0 : frobNormSq M = 0 :=
+      le_antisymm (hle_sum.trans hsum0.le) (frobNormSq_nonneg _)
+    show M = 0
+    ext i j
+    have hij : ‖M i j‖ ^ 2 = 0 := by
+      have h1 : ∑ j' : Fin D, ‖M i j'‖ ^ 2 = 0 :=
+        le_antisymm
+          (by
+            calc
+              ∑ j' : Fin D, ‖M i j'‖ ^ 2
+                ≤ ∑ i' : Fin D_A, ∑ j' : Fin D, ‖M i' j'‖ ^ 2 :=
+                  Finset.single_le_sum (f := fun i' : Fin D_A => ∑ j' : Fin D, ‖M i' j'‖ ^ 2)
+                    (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+              _ = 0 := h0)
+          (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      exact le_antisymm
+        (by
+          calc
+            ‖M i j‖ ^ 2
+              ≤ ∑ j' : Fin D, ‖M i j'‖ ^ 2 :=
+                Finset.single_le_sum (f := fun j' : Fin D => ‖M i j'‖ ^ 2)
+                  (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+            _ = 0 := h1)
+        (sq_nonneg _)
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hij)
+  have hL_eq : ∀ l : Fin s₂, (L l * B_pinvSqrt) * B_sqrt = L l := fun l => by
+    rw [Matrix.mul_assoc, hpinv_mul_sqrt]
+    have hsub := hL_ker l
+    rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hsub
+    exact hsub.symm
+  let Φ_in : KrausChannel (Fin d) (Fin D) s₁ := {
+    K := fun j => B_sqrt * K j
+    trace_preserving := by
+      calc
+        ∑ j : Fin s₁, (B_sqrt * K j)ᴴ * (B_sqrt * K j)
+          = ∑ j : Fin s₁, (K j)ᴴ * B * K j := by
+              refine Finset.sum_congr rfl fun j _ => ?_
+              rw [Matrix.conjTranspose_mul, Matrix.mul_assoc,
+                ← Matrix.mul_assoc B_sqrtᴴ, hBs_sq, Matrix.mul_assoc]
+        _ = ∑ j : Fin s₁, ∑ l : Fin s₂, (L l * K j)ᴴ * (L l * K j) := by
+              refine Finset.sum_congr rfl fun j _ => ?_
+              dsimp only [B]
+              simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+        _ = 1 := hTP
+  }
+  have h1m_idem : (1 - P_B)ᴴ * (1 - P_B) = 1 - P_B := by
+    rw [show (1 - P_B)ᴴ = 1 - P_B by rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hP_herm.eq],
+      h1m_eq_cfc, cfc_mul_eq hB_herm, cfc_eq_conj_diagonal hB_herm, cfc_eq_conj_diagonal hB_herm]
+    have hdiag_eq : (fun i : Fin D => (((1 - f_proj (hB_herm.eigenvalues i)) *
+          (1 - f_proj (hB_herm.eigenvalues i)) : ℝ) : ℂ)) =
+        fun i : Fin D => ((1 - f_proj (hB_herm.eigenvalues i) : ℝ) : ℂ) := by
+      funext i; dsimp only [f_proj]; by_cases hpos : 0 < hB_herm.eigenvalues i <;> simp [hpos]
+    rw [hdiag_eq]
+  let Φ_out : KrausChannel (Fin D) (Fin D_A) (s₂ + D) := {
+    K := fun idx =>
+      match (finSumFinEquiv (m := s₂) (n := D)).symm idx with
+      | .inl l => L l * B_pinvSqrt
+      | .inr i => Matrix.of fun a b => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0
+    trace_preserving := by
+      rw [← Equiv.sum_comp (finSumFinEquiv (m := s₂) (n := D))]
+      simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type]
+      have h1 : ∑ l : Fin s₂, (L l * B_pinvSqrt)ᴴ * (L l * B_pinvSqrt) = P_B := by
+        calc
+          ∑ l : Fin s₂, (L l * B_pinvSqrt)ᴴ * (L l * B_pinvSqrt)
+            = B_pinvSqrtᴴ * (∑ l : Fin s₂, (L l)ᴴ * L l) * B_pinvSqrt := by
+                simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+          _ = B_pinvSqrtᴴ * B * B_pinvSqrt := rfl
+          _ = P_B := hpinv_B_pinv
+      have h2 : ∑ i : Fin D,
+          (Matrix.of fun (a : Fin D_A) (b : Fin D) => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0)ᴴ *
+          (Matrix.of fun (a : Fin D_A) (b : Fin D) => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0) =
+          (1 - P_B)ᴴ * (1 - P_B) := by
+        ext x y
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_eq_single ⟨0, hDA⟩]
+        · simp
+        · intro a _ ha; simp [ha]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      rw [h1, h2, h1m_idem, add_sub_cancel]
+  }
+  have hfac : FactorsThroughCut D Φ_comp.apply := by
+    refine ⟨s₁, s₂ + D, Φ_in, Φ_out, fun ρ => ?_⟩
+    have hreset_zero : ∀ j : Fin s₁, ∀ i : Fin D,
+        (Matrix.of fun (a : Fin D_A) (b : Fin D) => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0) *
+          (B_sqrt * K j) = 0 := by
+      intro j i
+      have h0 : (1 - P_B) * B_sqrt = 0 := by
+        rw [Matrix.sub_mul, one_mul]
+        have : P_B * B_sqrt = B_sqrt := by
+          rw [cfc_mul_eq hB_herm f_proj Real.sqrt, cfc_eq_conj_diagonal hB_herm]
+          dsimp only [B_sqrt]
+          rw [cfc_eq_conj_diagonal hB_herm]
+          have hdiag_eq : (fun idx : Fin D => ((f_proj (hB_herm.eigenvalues idx) *
+                Real.sqrt (hB_herm.eigenvalues idx) : ℝ) : ℂ)) =
+              fun idx : Fin D => ((Real.sqrt (hB_herm.eigenvalues idx) : ℝ) : ℂ) := by
+            funext idx; dsimp only [f_proj]
+            have hnn := hB_psd.eigenvalues_nonneg idx
+            by_cases hpos : 0 < hB_herm.eigenvalues idx
+            · simp [hpos]
+            · have hz : hB_herm.eigenvalues idx = 0 := le_antisymm (le_of_not_gt hpos) hnn
+              simp [hz]
+          rw [hdiag_eq]
+        rw [this, sub_self]
+      ext a c
+      simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.zero_apply]
+      by_cases ha : a = ⟨0, hDA⟩
+      · simp only [ha, ite_true]
+        have h0K : (1 - P_B) * (B_sqrt * K j) = (0 : Matrix (Fin D) (Fin d) ℂ) := by
+          rw [← Matrix.mul_assoc, h0]; exact Matrix.zero_mul _
+        have := congrFun (congrFun h0K i) c
+        simpa [Matrix.mul_apply] using this
+      · simp [ha]
+    unfold KrausChannel.apply Φ_comp Φ_out Φ_in
+    rw [Fintype.sum_equiv finProdFinEquiv.symm _
+      (fun q : Fin s₂ × Fin s₁ => (L q.1 * K q.2) * ρ * (L q.1 * K q.2)ᴴ) (fun _ => rfl)]
+    rw [Fintype.sum_prod_type]
+    rw [← Equiv.sum_comp (finSumFinEquiv (m := s₂) (n := D))]
+    simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type]
+    have hrest_zero : ∑ i : Fin D,
+        (Matrix.of fun (a : Fin D_A) (b : Fin D) => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0) *
+          (∑ j : Fin s₁, B_sqrt * K j * ρ * (B_sqrt * K j)ᴴ) *
+        (Matrix.of fun (a : Fin D_A) (b : Fin D) => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0)ᴴ = 0 := by
+      refine Finset.sum_eq_zero fun i _ => ?_
+      simp only [Matrix.mul_sum, Matrix.sum_mul]
+      refine Finset.sum_eq_zero fun j _ => ?_
+      let R_i : Matrix (Fin D_A) (Fin D) ℂ :=
+        Matrix.of fun a b => if a = ⟨0, hDA⟩ then (1 - P_B) i b else 0
+      change R_i * (B_sqrt * K j * ρ * (B_sqrt * K j)ᴴ) * R_iᴴ = 0
+      have hreassoc : R_i * (B_sqrt * K j * ρ * (B_sqrt * K j)ᴴ) * R_iᴴ =
+          ((R_i * (B_sqrt * K j)) * ρ) * (R_i * (B_sqrt * K j))ᴴ := by
+        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+      rw [hreassoc, hreset_zero j i]
+      simp
+    rw [hrest_zero, add_zero]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    simp only [Matrix.mul_sum, Matrix.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [show (L l * B_pinvSqrt) * (B_sqrt * K j * ρ * (B_sqrt * K j)ᴴ) * (L l * B_pinvSqrt)ᴴ =
+        ((L l * B_pinvSqrt) * B_sqrt * K j) * ρ * ((L l * B_pinvSqrt) * B_sqrt * K j)ᴴ by
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc], hL_eq l]
+  refine ⟨hfac, fun R => ?_⟩
+  obtain ⟨r₁, r₂, Ψ_in, Ψ_out, heq⟩ := hfac
+  have hf : entanglementFidelity hd (R.comp Φ_comp) =
+      entanglementFidelity hd ((R.comp Ψ_out).comp Ψ_in) :=
+    entanglementFidelity_eq_of_apply_eq hd fun ρ => by
+      simp only [KrausChannel.comp_apply, heq]
+  rw [hf]
+  exact entanglementFidelity_bottleneck_le hd hD Ψ_in (R.comp Ψ_out)
+
+/-!
+## 5. Consolidated Flagship Theorems (Module 1)
+-/
+
+/-- **Flagship 1 (`v0.5.0` — Hardened):** Combines (1) the CP-to-CPTP cut regauging theorem
+(`cp_cut_regauging_factorsThroughCut`), (2) the arbitrary cyclic graph `bulkToRegionMinCut`
+bottleneck without max-flow/Menger, (3) the concrete cyclic 5-wheel graph `wheel5Graph`
+(`¬ IsTree`, exact min-cuts `5` on 3-wedges and `4` on 2-wedges), and (4) derived cut
+factorization for every `Wheel5SpokeNet` with the concrete super-threshold `d = 64 > 32`
+bottleneck witness (`F_e ≤ 1 / 4`). -/
+theorem cpCutCompChannel_tp {d D D_A s₁ s₂ : ℕ}
+    (K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ)
+    (L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ)
+    (hTP : ∑ j : Fin s₁, ∑ l : Fin s₂, (L l * K j)ᴴ * (L l * K j) = 1) :
+    ∑ idx : Fin (s₂ * s₁),
+      (L (finProdFinEquiv.symm idx).1 * K (finProdFinEquiv.symm idx).2)ᴴ *
+      (L (finProdFinEquiv.symm idx).1 * K (finProdFinEquiv.symm idx).2) = 1 := by
+  rw [Fintype.sum_equiv finProdFinEquiv.symm _
+    (fun q : Fin s₂ × Fin s₁ => (L q.1 * K q.2)ᴴ * (L q.1 * K q.2)) (fun _ => rfl)]
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  exact hTP
+
+def cpCutCompChannel {d D D_A s₁ s₂ : ℕ}
+    (K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ)
+    (L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ)
+    (hTP : ∑ j : Fin s₁, ∑ l : Fin s₂, (L l * K j)ᴴ * (L l * K j) = 1) :
+    KrausChannel (Fin d) (Fin D_A) (s₂ * s₁) where
+  K := fun idx => L (finProdFinEquiv.symm idx).1 * K (finProdFinEquiv.symm idx).2
+  trace_preserving := cpCutCompChannel_tp K L hTP
+
+theorem none_notMem_wedge3Verts (j : Fin 5) : none ∉ wedge3Verts j := by
+  simp [wedge3Verts]
+
+theorem none_notMem_wedge2Verts (j : Fin 5) : none ∉ wedge2Verts j := by
+  simp [wedge2Verts]
+
+theorem cyclic_cp_cut_regauging_and_wheel5_bottleneck :
+    (∀ {d D D_A s₁ s₂ : ℕ} (hd : 0 < d) (_hD : 0 < D) (_hDA : 0 < D_A)
+       (K : Fin s₁ → Matrix (Fin D) (Fin d) ℂ)
+       (L : Fin s₂ → Matrix (Fin D_A) (Fin D) ℂ)
+       (hTP : ∑ j : Fin s₁, ∑ l : Fin s₂, (L l * K j)ᴴ * (L l * K j) = 1),
+       let Φ_comp := cpCutCompChannel K L hTP
+       FactorsThroughCut D Φ_comp.apply ∧
+       ∀ {s : ℕ} (R : KrausChannel (Fin D_A) (Fin d) s),
+         entanglementFidelity hd (R.comp Φ_comp) ≤ ((D : ℝ) / (d : ℝ)) ^ 2) ∧
     (∀ {V : Type*} [Fintype V] [DecidableEq V]
        (W : WeightedBoundaryGraph V) (bondDim : Sym2 V → ℕ),
        (∀ e ∈ W.G.edgeFinset, 2 ≤ bondDim e) →
@@ -675,20 +1450,39 @@ theorem cyclic_graph_bottleneck_and_pentagon_overlapping_wedges :
          FactorsThroughCut (cutBondCapacity W bondDim U) Φ.apply) →
        entanglementFidelity hd (R.comp Φ) ≤
          (2 : ℝ) ^ (2 * (bulkToRegionMinCut W root A hroot - Real.logb 2 (d : ℝ)))) ∧
-    (¬ cycle5Graph.IsTree) ∧
-    (∃ C : CodeIsometry 32 2,
+    (¬ wheel5Graph.G.IsTree) ∧
+    (∀ j : Fin 5,
+      bulkToRegionMinCut wheel5Graph none (wedge3Verts j) (none_notMem_wedge3Verts j) = 5 ∧
+      bulkToRegionMinCut wheel5Graph none (wedge2Verts j) (none_notMem_wedge2Verts j) = 4) ∧
+    (∀ {d D_A : ℕ} (net : Wheel5SpokeNet d D_A) (j : Fin 5) (U : Finset (Option (Fin 5))),
+      none ∉ U → wedge3Verts j ⊆ U →
+      FactorsThroughCut (cutBondCapacity wheel5Graph wheel5BondDim U) net.channel.apply) ∧
+    (∀ {s : ℕ} (R : KrausChannel (Fin 64) (Fin 64) s),
+      entanglementFidelity (Nat.zero_lt_succ 63) (R.comp saturatedWheel5Net.channel) ≤ 1 / 4) :=
+  ⟨fun hd hD hDA K L hTP => cp_cut_regauging_factorsThroughCut hd hD hDA K L hTP,
+   fun W bondDim hge hw root A hroot _ _ _ _ hd Φ R hfac =>
+     cyclic_minCut_bottleneck W bondDim hge hw root A hroot hd Φ R hfac,
+   not_isTree_wheel5Graph,
+   fun j => ⟨wheel5Graph_minCut_wedge3_eq_five j, wheel5Graph_minCut_wedge2_eq_four j⟩,
+   fun net j U hn hw => wheel5Net_factorsThrough_every_cut net j U hn hw,
+   fun R => saturatedWheel5Net_fidelity_le_quarter R⟩
+
+/-- **Standalone Flagship (`v0.5.0` — `[[5,1,3]]` Laflamme Perfect Code):**
+Existence of a `CodeIsometry 32 2` achieving simultaneous exact recovery (`F_e = 1`) on all 5
+overlapping cyclic 3-qubit wedges `{j, j+1, j+2 mod 5}` and exact constant decoupling
+`Tr_{3}(W ρ Wᴴ) = (Tr ρ / 4) I_4` on all 5 cyclic 2-qubit overlaps `{j, j+1 mod 5}`
+(stated independently of the cyclic cut bottleneck theorem). -/
+theorem pentagon_code_overlapping_wedges_and_decoupling :
+    ∃ C : CodeIsometry 32 2,
       (∀ j : Fin 5, ∃ (s : ℕ) (R : KrausChannel (Fin 8) (Fin 2) s),
         entanglementFidelity Nat.zero_lt_two
           (R.comp ((fiveQubitKeep3Channel j).comp (encodeChannel C))) = 1) ∧
       (∀ (j : Fin 5) (ρ : Matrix (Fin 2) (Fin 2) ℂ),
         (fiveQubitKeep2Channel j).apply ((encodeChannel C).apply ρ) =
-          ((4 : ℂ)⁻¹ * ρ.trace) • (1 : Matrix (Fin 4) (Fin 4) ℂ))) :=
-  ⟨fun W bondDim hge hw root A hroot _ _ _ _ hd Φ R hfac =>
-     cyclic_minCut_bottleneck W bondDim hge hw root A hroot hd Φ R hfac,
-   not_isTree_cycle5Graph,
-   ⟨pentagonCode513,
-    fun j => ⟨4, pentagonKeep3Recovery j, pentagon_keep3_exact_recovery j⟩,
-    fun j ρ => pentagon_keep2_decoupled j ρ⟩⟩
+          ((4 : ℂ)⁻¹ * ρ.trace) • (1 : Matrix (Fin 4) (Fin 4) ℂ)) :=
+  ⟨pentagonCode513,
+   fun j => ⟨4, pentagonKeep3Recovery j, pentagon_keep3_exact_recovery j⟩,
+   fun j ρ => pentagon_keep2_decoupled j ρ⟩
 
 end QIG
 end

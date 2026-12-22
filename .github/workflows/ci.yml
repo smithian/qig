@@ -15,11 +15,15 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Fetch Mathlib cache, run zero-trust audit, and verify comparator
+      - name: Fetch Mathlib cache, run zero-trust audit, and verify all 4 comparators
         run: |
           lake exe cache get
           ./scripts/audit_axioms.sh
+          lake build Challenge ChallengeCroftonAQEC ChallengeHorizonDuality ChallengeCyclicDynamics
           lake comparator --inadvisably-no-sandbox --config comparator.json --json
+          lake comparator --inadvisably-no-sandbox --config comparator_crofton_aqec.json --json
+          lake comparator --inadvisably-no-sandbox --config comparator_horizon_duality.json --json
+          lake comparator --inadvisably-no-sandbox --config comparator_cyclic_dynamics.json --json
 
   palomar-preflight:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'

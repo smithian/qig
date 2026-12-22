@@ -17,5 +17,6 @@ public import QIG.AQEC.TreeCapacityDuality
 public import QIG.Wall.WeylHeisenbergCocycle
 public import QIG.Kinematic.ClosedHorizonGraph
 public import QIG.AQEC.NonIsometricSubspaceQEC
+public import QIG.AQEC.TwoDesignDim8
 public import QIG.Cyclic.OverlappingWedges
 public import QIG.Dynamics.LoopedScrambling

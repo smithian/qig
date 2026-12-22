@@ -83,14 +83,18 @@ theorem conjTranspose_W_mul_proj (C : CodeIsometry N d) : C.Wᴴ * C.proj = C.W�
   rw [← Matrix.mul_assoc, C.isometry, Matrix.one_mul]
 
 theorem one_sub_proj_isHermitian (C : CodeIsometry N d) : (1 - C.proj).IsHermitian := by
-  change (1 - C.proj)ᴴ = 1 - C.proj
-  have hP : C.projᴴ = C.proj := C.toCodeProjector.isHermitian.eq
-  rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hP]
+  change (1 - C.W * C.Wᴴ)ᴴ = 1 - C.W * C.Wᴴ
+  rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_conjTranspose]
 
 theorem one_sub_proj_idempotent (C : CodeIsometry N d) :
     (1 - C.proj) * (1 - C.proj) = 1 - C.proj := by
-  have hI : C.proj * C.proj = C.proj := C.toCodeProjector.idempotent
-  rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hI, sub_self, sub_zero]
+  have hpp : C.proj * C.proj = C.proj :=
+    Eq.trans (Matrix.mul_assoc C.W C.Wᴴ (C.W * C.Wᴴ))
+      (Eq.trans (congrArg (C.W * ·) (Eq.symm (Matrix.mul_assoc C.Wᴴ C.W C.Wᴴ)))
+        (Eq.trans (congrArg (fun M => C.W * (M * C.Wᴴ)) C.isometry)
+          (congrArg (C.W * ·) (Matrix.one_mul C.Wᴴ))))
+  rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hpp, sub_self, sub_zero]
 
 theorem one_sub_proj_mul_W (C : CodeIsometry N d) : (1 - C.proj) * C.W = 0 := by
   rw [Matrix.sub_mul, Matrix.one_mul, C.proj_mul_W, sub_self]
@@ -182,49 +186,50 @@ theorem encodeChannel_apply {N d : ℕ} (C : CodeIsometry N d) (ρ : Matrix (Fin
     (encodeChannel C).apply ρ = C.encode ρ := by
   simp [KrausChannel.apply, encodeChannel, CodeIsometry.encode]
 
+theorem decodeChannel_tp {N d : ℕ} (hd : 0 < d) (C : CodeIsometry N d) :
+    let K : Fin (N + 1) → Matrix (Fin d) (Fin N) ℂ :=
+      Fin.snoc (fun j : Fin N =>
+        (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ)) * (1 - C.proj)) C.Wᴴ
+    ∑ k : Fin (N + 1), (K k)ᴴ * K k = 1 := by
+  intro K
+  dsimp only [K]
+  rw [Fin.sum_univ_castSucc]
+  simp only [Fin.snoc_castSucc, Fin.snoc_last, Matrix.conjTranspose_conjTranspose]
+  have hdiag :
+      ∑ j : Fin N, (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ))ᴴ *
+          Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) = 1 := by
+    ext a b
+    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.single_apply, Matrix.one_apply]
+    rw [Finset.sum_eq_single a]
+    · rw [Finset.sum_eq_single (⟨0, hd⟩ : Fin d)]
+      · by_cases hab : a = b <;> simp [hab]
+      · intro x _ hx; have h0x : (⟨0, hd⟩ : Fin d) ≠ x := fun h => hx h.symm; simp [h0x]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro j _ hj; refine Finset.sum_eq_zero fun x _ => ?_; simp [hj]
+    · intro h; exact (h (Finset.mem_univ a)).elim
+  have hleak :
+      ∑ j : Fin N, (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj))ᴴ *
+          (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj)) = 1 - C.proj := by
+    have hterm : ∀ j : Fin N,
+        (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj))ᴴ *
+            (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj)) =
+          (1 - C.proj) * ((Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ))ᴴ *
+            Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ)) * (1 - C.proj) := fun j => by
+      simp only [Matrix.conjTranspose_mul, C.one_sub_proj_isHermitian.eq, Matrix.mul_assoc]
+    simp_rw [hterm]
+    rw [← Finset.sum_mul, ← Matrix.mul_sum, hdiag, Matrix.mul_one, C.one_sub_proj_idempotent]
+  rw [hleak]
+  change (1 - C.proj) + C.proj = 1
+  exact sub_add_cancel 1 C.proj
+
 /-- CPTP decoding channel implementing `Wᴴ` on the code subspace and routing orthogonal
 leakage into basis state `|0⟩` of `Fin d`. -/
 def decodeChannel {N d : ℕ} (hd : 0 < d) (C : CodeIsometry N d) :
     KrausChannel (Fin N) (Fin d) (N + 1) where
   K := Fin.snoc (fun j : Fin N =>
     (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ)) * (1 - C.proj)) C.Wᴴ
-  trace_preserving := by
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, Matrix.conjTranspose_conjTranspose]
-    have hdiag :
-        ∑ j : Fin N, (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ))ᴴ *
-            Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) = 1 := by
-      ext a b
-      simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Matrix.single_apply, Matrix.one_apply]
-      rw [Finset.sum_eq_single a]
-      · rw [Finset.sum_eq_single (⟨0, hd⟩ : Fin d)]
-        · by_cases hab : a = b <;> simp [hab]
-        · intro x _ hx
-          have h0x : (⟨0, hd⟩ : Fin d) ≠ x := fun h => hx h.symm
-          simp [h0x]
-        · intro h
-          exact (h (Finset.mem_univ _)).elim
-      · intro j _ hj
-        refine Finset.sum_eq_zero fun x _ => ?_
-        have hja : j ≠ a := hj
-        simp [hja]
-      · intro h
-        exact (h (Finset.mem_univ a)).elim
-    have hleak :
-        ∑ j : Fin N, (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj))ᴴ *
-            (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj)) = 1 - C.proj := by
-      have hterm : ∀ j : Fin N,
-          (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj))ᴴ *
-              (Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ) * (1 - C.proj)) =
-            (1 - C.proj) * ((Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ))ᴴ *
-              Matrix.single (⟨0, hd⟩ : Fin d) j (1 : ℂ)) * (1 - C.proj) := fun j => by
-        simp only [Matrix.conjTranspose_mul, C.one_sub_proj_isHermitian.eq, Matrix.mul_assoc]
-      simp_rw [hterm]
-      rw [← Finset.sum_mul, ← Matrix.mul_sum, hdiag, Matrix.mul_one, C.one_sub_proj_idempotent]
-    rw [hleak]
-    change (1 - C.proj) + C.proj = 1
-    exact sub_add_cancel 1 C.proj
+  trace_preserving := decodeChannel_tp hd C
 
 theorem decodeChannel_apply_encode {N d : ℕ} (hd : 0 < d) (C : CodeIsometry N d)
     (ρ : Matrix (Fin d) (Fin d) ℂ) :

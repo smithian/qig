@@ -8,7 +8,7 @@ public import QIG.OperatorLogConvexity
 # Finite Unitary 2-Designs, Exact Weingarten Subspace Decoupling, and Two-Scale Horizon Duality
 
 Formalizes the low-energy EFT survival half of the finite-dimensional horizon duality (zero
-Haar `MeasureTheory`, zero post-selection loophole):
+Haar `MeasureTheory`):
 
 1. **`UnitaryTwoDesign d`:** Finite probability ensemble `{(w i, U i)}` satisfying the exact
    2-fold Weingarten twirl onto `1` and `swapMatrix d` on `Fin d × Fin d`.
@@ -17,19 +17,24 @@ Haar `MeasureTheory`, zero post-selection loophole):
    proved via Pauli-twirl factorization into `span {I ⊗ I, X ⊗ X + Y ⊗ Y + Z ⊗ Z}`.
 3. **Exact Rational Weingarten Subspace Decoupling Identity:**
    For `2 ≤ d`, `1 ≤ D_wall ≤ d`, `1 ≤ k ≤ d`, projection `P_D : Matrix (Fin D_wall) (Fin d) ℂ`
-   (`P_D * P_Dᴴ = 1`), rescaled post-selected map `V i = √(d / D_wall) • (P_D * U i)`, and any
-   EFT isometry `W : CodeIsometry d k`:
+   (`P_D * P_Dᴴ = 1`), AEHPV post-selected rescaled map `V i = √(d / D_wall) • (P_D * U i)`, and
+   any EFT isometry `W : CodeIsometry d k`:
    `∑ i, w i * ‖(V i * W)ᴴ * (V i * W) - 1‖_F^2 = k * (d - D_wall) * (d * k - 1) / (D_wall * (d^2 - 1)) < k^2 / D_wall`.
-4. **Zero-Post-Selection Polar Isometry & Leakage-Completed CPTP Encoding/Recovery:**
-   Since `V i` has operator norm `√(d / D_wall) > 1` when `D_wall < d`, it is explicitly treated as
-   a post-selected linear map on `ℂ^d`. On any EFT subspace with `k^2 ≤ D_wall` (so `δ < k / √D_wall ≤ 1`),
-   pigeonhole selects `i★` with `‖Aᴴ A - 1‖_F ≤ δ` (`A := V i★ * W.W`); its polar factor `W_phys` is
-   an exact `CodeIsometry D_wall k`, and rescaling `Ã := (1 + δ)^{-1/2} • A` with leakage completion
-   `L := cfc Real.sqrt (1 - Ãᴴ Ã)` into `Fin D_wall ⊕ Fin k` yields genuine trace-preserving
-   `KrausChannel`s `(Φ_EFT, R_EFT)` with `F_e^EFT ≥ (1 - δ)/(1 + δ) ≥ 1 - 2δ > 1 - 2k / √D_wall`.
+4. **Trace-Completed CPTP Subspace Encoding & Polar-Isometry Recovery Strictly Through `Fin D_wall`:**
+   Note explicitly that `V i = √(d / D_wall) • (P_D * U i)` retains the AEHPV final-state
+   post-selection rescaling factor `√(d / D_wall) > 1` when `D_wall < d`. Given any restricted
+   subspace map `A : Matrix (Fin D_wall) (Fin k) ℂ` obeying `‖Aᴴ A - 1‖_F ≤ δ` (`‖Aᴴ A - 1‖_F < 1`),
+   we construct the explicit trace-preserving CPTP completion
+   `subspaceTraceCompletedEncoder hD A δ hδ0 hdist : KrausChannel (Fin k) (Fin D_wall) (1 + k)`
+   mapping strictly into `Fin D_wall` (with action
+   `Φ_{A,δ}(ρ) = (1 + δ)⁻¹ A ρ Aᴴ + Tr((I_k - (1 + δ)⁻¹ Aᴴ A) ρ) |0⟩⟨0|_{D_wall}` and NO auxiliary
+   `Fin k` leakage register), paired with polar-isometry recovery
+   `decodeChannel hk W_phys : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1)` strictly from
+   `Fin D_wall` back to `Fin k`, achieving `F_e^EFT ≥ (1 - δ_eff)/(1 + δ) ≥ (1 - δ)/(1 + δ) ≥ 1 - 2δ`.
 5. **Flagship Two-Scale Horizon Duality Theorem (`horizon_global_vs_eft_duality`):**
-   Couples `GluedBondTree`'s global breakdown (`F_e^global ≤ (D_wall / d)^2 < 1` and nontrivial kernel)
-   with simultaneous CPTP EFT subspace survival uniformly in `d`.
+   Couples `GluedBondTree`'s global breakdown (`F_e^global ≤ (D_wall / d)^2 < 1`) with simultaneous
+   existence of `i★`, pinned encoder `Φ_EFT.apply = subspaceTraceCompletedApply`, and recovery
+   `R_EFT` strictly traversing `Fin G.wallDim` with `F_e^EFT > 1 - 2k / √D_wall` uniformly in `d`.
 -/
 
 @[expose] public section
@@ -226,7 +231,7 @@ theorem clif1Elem_unitary (idx : Fin 12) : (clif1Elem idx)ᴴ * clif1Elem idx = 
   rw [Matrix.conjTranspose_mul, Matrix.mul_assoc,
     ← Matrix.mul_assoc (clifPauli _ )ᴴ, clifPauli_unitary, one_mul, clifRot_unitary]
 
-private theorem pauli_conj_sign (p a : Fin 4) :
+theorem pauli_conj_sign (p a : Fin 4) :
     clifPauli p * clifPauli a * (clifPauli p)ᴴ =
       (if p = 0 ∨ a = 0 ∨ p = a then (1 : ℂ) else -1) • clifPauli a := by
   ext i j
@@ -252,7 +257,7 @@ private theorem pauli_twirl_basis (a b : Fin 4) :
   congr 1
   fin_cases a <;> fin_cases b <;> norm_num [Fin.sum_univ_four]
 
-private theorem clifRot_conj_pauli (r : Fin 3) (a : Fin 4) :
+theorem clifRot_conj_pauli (r : Fin 3) (a : Fin 4) :
     clifRot r * clifPauli a * (clifRot r)ᴴ =
       clifPauli (match r, a with
         | 0, x => x
@@ -291,7 +296,7 @@ private theorem clifRot_sum_diag (a : Fin 4) :
   · simpa [add_assoc, add_comm, add_left_comm] using hswap
   · simpa [add_assoc, add_comm, add_left_comm] using hswap
 
-private theorem pauli_tensor_expansion (X : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
+theorem pauli_tensor_expansion (X : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     X = ∑ a : Fin 4, ∑ b : Fin 4,
       (((clifPauli a ⊗ₖ clifPauli b) * X).trace / 4) • (clifPauli a ⊗ₖ clifPauli b) := by
   ext ⟨i, j⟩ ⟨k, l⟩
@@ -662,31 +667,198 @@ private theorem eigenvalue_sub_one_abs_le_frobNorm {k : ℕ}
       _ ≤ δ ^ 2 := by nlinarith [frobNorm_nonneg (G - 1)]
   nlinarith [sq_abs (hG.eigenvalues j - 1), abs_nonneg (hG.eigenvalues j - 1)]
 
-/-- **Genuine Trace-Preserving Leakage-Completed Encoding & Recovery Theorem (Point B):**
-Given any `A : Matrix (Fin D_wall) (Fin k) ℂ` (`0 < k`) obeying `frobNorm (Aᴴ * A - 1) ≤ δ`
-with `0 ≤ δ < 1`, there exist genuine trace-preserving `KrausChannel`s
-`Φ_EFT : KrausChannel (Fin k) (Fin D_wall ⊕ Fin k) 2` (encoding into horizon `Fin D_wall` plus
-an orthogonal leakage register `Fin k`) and `R_EFT : KrausChannel (Fin D_wall ⊕ Fin k) (Fin k) ((D_wall + 1) + k)`
-achieving `entanglementFidelity hk (R_EFT.comp Φ_EFT) ≥ (1 - δ) / (1 + δ) ≥ 1 - 2 * δ`. -/
-theorem cptp_leakage_recovery_of_near_isometry {D_wall k : ℕ} (hk : 0 < k)
-    (A : Matrix (Fin D_wall) (Fin k) ℂ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+/-- Pure, proof-free pinned CPTP completion action mapping strictly `M_k(ℂ) → M_{D_wall}(ℂ)`:
+`Φ_{A,δ}(ρ) = (1 + δ)⁻¹ A ρ Aᴴ + Tr((I_k - (1 + δ)⁻¹ Aᴴ A) ρ) |0⟩⟨0|_{D_wall}`.
+Every bit of output passes strictly through `Fin D_wall` (no auxiliary `Fin k` leakage register). -/
+def subspaceTraceCompletedApply {D_wall k : ℕ} (hD : 0 < D_wall)
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) (δ : ℝ)
+    (ρ : Matrix (Fin k) (Fin k) ℂ) : Matrix (Fin D_wall) (Fin D_wall) ℂ :=
+  (((1 + δ)⁻¹ : ℝ) : ℂ) • (A * ρ * Aᴴ) +
+    (((1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A)) * ρ).trace) •
+      Matrix.single ⟨0, hD⟩ ⟨0, hD⟩ (1 : ℂ)
+
+private theorem deficit_posSemidef_of_frobNorm_le {D_wall k : ℕ}
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) {δ : ℝ} (hδ0 : 0 ≤ δ)
     (hdist : frobNorm (Aᴴ * A - 1) ≤ δ) :
-    ∃ (Φ_EFT : KrausChannel (Fin k) (Fin D_wall ⊕ Fin k) 2)
-      (R_EFT : KrausChannel (Fin D_wall ⊕ Fin k) (Fin k) ((D_wall + 1) + k)),
+    (1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A)).PosSemidef := by
+  let G : Matrix (Fin k) (Fin k) ℂ := Aᴴ * A
+  have hG_herm : G.IsHermitian := (Matrix.posSemidef_conjTranspose_mul_self A).isHermitian
+  have h1d_pos : 0 < 1 + δ := by linarith
+  have hsub : 1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • G =
+      cfc (fun x : ℝ => 1 - (1 + δ)⁻¹ * x) G := by
+    have h1 := cfc_smul_add_smul_one hG_herm (-(1 + δ)⁻¹) 1 id
+    simp only [id_eq] at h1
+    rw [show (fun x : ℝ => -(1 + δ)⁻¹ * x + 1) = (fun x : ℝ => 1 - (1 + δ)⁻¹ * x) by
+      funext x; ring] at h1
+    rw [show ((-(1 + δ)⁻¹ : ℝ) : ℂ) = -(((1 + δ)⁻¹ : ℝ) : ℂ) by push_cast; rfl,
+      Complex.ofReal_one, one_smul, neg_smul, add_comm, ← sub_eq_add_neg] at h1
+    rw [cfc_id' ℝ (1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • G)] at h1
+    exact h1
+  rw [hsub]
+  refine posSemidef_cfc_of_nonneg hG_herm fun j => ?_
+  have heig_hi : hG_herm.eigenvalues j ≤ 1 + δ := by
+    have := abs_le.mp (eigenvalue_sub_one_abs_le_frobNorm G hG_herm hδ0 hdist j); linarith
+  have : (1 + δ)⁻¹ * hG_herm.eigenvalues j ≤ 1 := by
+    calc
+      (1 + δ)⁻¹ * hG_herm.eigenvalues j
+        ≤ (1 + δ)⁻¹ * (1 + δ) :=
+          mul_le_mul_of_nonneg_left heig_hi (inv_nonneg.mpr h1d_pos.le)
+      _ = 1 := inv_mul_cancel₀ h1d_pos.ne'
+  linarith
+
+/-- Concrete trace-preserving CPTP completion of a near-isometric restricted subspace map
+`A : Matrix (Fin D_wall) (Fin k) ℂ` (`‖Aᴴ A - 1‖_F ≤ δ`, `0 ≤ δ`) mapping strictly
+`KrausChannel (Fin k) (Fin D_wall) (1 + k)` with zero auxiliary leakage register. -/
+def subspaceTraceCompletedEncoder {D_wall k : ℕ} (hD : 0 < D_wall)
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) (δ : ℝ) (hδ0 : 0 ≤ δ)
+    (hdist : frobNorm (Aᴴ * A - 1) ≤ δ) :
+    KrausChannel (Fin k) (Fin D_wall) (1 + k) where
+  K idx :=
+    let c : ℝ := (Real.sqrt (1 + δ))⁻¹
+    let defM : Matrix (Fin k) (Fin k) ℂ := 1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A)
+    let L : Matrix (Fin k) (Fin k) ℂ := cfc Real.sqrt defM
+    match (finSumFinEquiv (m := 1) (n := k)).symm idx with
+    | .inl _ => (c : ℂ) • A
+    | .inr j => Matrix.of fun i l => if i = ⟨0, hD⟩ then L j l else 0
+  trace_preserving := by
+    let c : ℝ := (Real.sqrt (1 + δ))⁻¹
+    let defM : Matrix (Fin k) (Fin k) ℂ := 1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A)
+    let L : Matrix (Fin k) (Fin k) ℂ := cfc Real.sqrt defM
+    have h1d_pos : 0 < 1 + δ := by linarith
+    have hc_sq : c * c = (1 + δ)⁻¹ := by
+      dsimp only [c]; rw [← sq, inv_pow, Real.sq_sqrt h1d_pos.le]
+    have hdef_psd : defM.PosSemidef := deficit_posSemidef_of_frobNorm_le A hδ0 hdist
+    have hL_herm : L.IsHermitian := isHermitian_cfc hdef_psd.isHermitian _
+    have hL_sq : Lᴴ * L = defM := by
+      rw [hL_herm.eq]
+      have hLmul : L * L = cfc (fun x : ℝ => Real.sqrt x * Real.sqrt x) defM :=
+        cfc_mul_eq hdef_psd.isHermitian Real.sqrt Real.sqrt
+      rw [hLmul]
+      have hspec := cfc_eq_conj_diagonal hdef_psd.isHermitian (fun x : ℝ => Real.sqrt x * Real.sqrt x)
+      have hdiag : (fun j : Fin k => ((Real.sqrt (hdef_psd.isHermitian.eigenvalues j) *
+          Real.sqrt (hdef_psd.isHermitian.eigenvalues j) : ℝ) : ℂ)) =
+          fun j : Fin k => (hdef_psd.isHermitian.eigenvalues j : ℂ) := by
+        funext j
+        exact_mod_cast Real.mul_self_sqrt (hdef_psd.eigenvalues_nonneg j)
+      rw [hspec, hdiag]
+      exact hdef_psd.isHermitian.spectral_theorem.symm
+    rw [← Equiv.sum_comp (finSumFinEquiv (m := 1) (n := k))]
+    simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type, Finset.univ_unique,
+      Finset.sum_singleton]
+    have h0 : ((c : ℂ) • A)ᴴ * ((c : ℂ) • A) = (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A) := by
+      rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+        Complex.star_def, Complex.conj_ofReal]
+      congr 1; exact_mod_cast hc_sq
+    have hrest : ∑ j : Fin k,
+        (Matrix.of fun (i : Fin D_wall) (l : Fin k) => if i = ⟨0, hD⟩ then L j l else 0)ᴴ *
+        (Matrix.of fun (i : Fin D_wall) (l : Fin k) => if i = ⟨0, hD⟩ then L j l else 0) =
+        Lᴴ * L := by
+      ext a b
+      simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_eq_single ⟨0, hD⟩]
+      · simp
+      · intro i _ hi; simp [hi]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    change ((c : ℂ) • A)ᴴ * ((c : ℂ) • A) + _ = 1
+    rw [h0, hrest, hL_sq]
+    dsimp only [defM]
+    exact add_sub_cancel _ _
+
+/-- Exact superoperator action of `subspaceTraceCompletedEncoder` equals `subspaceTraceCompletedApply`. -/
+theorem subspaceTraceCompletedEncoder_apply {D_wall k : ℕ} (hD : 0 < D_wall)
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) (δ : ℝ) (hδ0 : 0 ≤ δ)
+    (hdist : frobNorm (Aᴴ * A - 1) ≤ δ)
+    (ρ : Matrix (Fin k) (Fin k) ℂ) :
+    (subspaceTraceCompletedEncoder hD A δ hδ0 hdist).apply ρ =
+      subspaceTraceCompletedApply hD A δ ρ := by
+  let c : ℝ := (Real.sqrt (1 + δ))⁻¹
+  let defM : Matrix (Fin k) (Fin k) ℂ := 1 - (((1 + δ)⁻¹ : ℝ) : ℂ) • (Aᴴ * A)
+  let L : Matrix (Fin k) (Fin k) ℂ := cfc Real.sqrt defM
+  have h1d_pos : 0 < 1 + δ := by linarith
+  have hc_sq : c * c = (1 + δ)⁻¹ := by
+    dsimp only [c]; rw [← sq, inv_pow, Real.sq_sqrt h1d_pos.le]
+  have hdef_psd : defM.PosSemidef := deficit_posSemidef_of_frobNorm_le A hδ0 hdist
+  have hL_herm : L.IsHermitian := isHermitian_cfc hdef_psd.isHermitian _
+  have hL_sq : Lᴴ * L = defM := by
+    rw [hL_herm.eq]
+    have hLmul : L * L = cfc (fun x : ℝ => Real.sqrt x * Real.sqrt x) defM :=
+      cfc_mul_eq hdef_psd.isHermitian Real.sqrt Real.sqrt
+    rw [hLmul]
+    have hspec := cfc_eq_conj_diagonal hdef_psd.isHermitian (fun x : ℝ => Real.sqrt x * Real.sqrt x)
+    have hdiag : (fun j : Fin k => ((Real.sqrt (hdef_psd.isHermitian.eigenvalues j) *
+        Real.sqrt (hdef_psd.isHermitian.eigenvalues j) : ℝ) : ℂ)) =
+        fun j : Fin k => (hdef_psd.isHermitian.eigenvalues j : ℂ) := by
+      funext j
+      exact_mod_cast Real.mul_self_sqrt (hdef_psd.eigenvalues_nonneg j)
+    rw [hspec, hdiag]
+    exact hdef_psd.isHermitian.spectral_theorem.symm
+  unfold KrausChannel.apply subspaceTraceCompletedEncoder subspaceTraceCompletedApply
+  rw [← Equiv.sum_comp (finSumFinEquiv (m := 1) (n := k))]
+  simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type, Finset.univ_unique,
+    Finset.sum_singleton]
+  have h0 : ((c : ℂ) • A) * ρ * ((c : ℂ) • A)ᴴ = (((1 + δ)⁻¹ : ℝ) : ℂ) • (A * ρ * Aᴴ) := by
+    rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+      Complex.star_def, Complex.conj_ofReal]
+    congr 1; exact_mod_cast hc_sq
+  have hrest : ∑ j : Fin k,
+      (Matrix.of fun (i : Fin D_wall) (l : Fin k) => if i = ⟨0, hD⟩ then L j l else 0) * ρ *
+      (Matrix.of fun (i : Fin D_wall) (l : Fin k) => if i = ⟨0, hD⟩ then L j l else 0)ᴴ =
+      (defM * ρ).trace • Matrix.single ⟨0, hD⟩ ⟨0, hD⟩ (1 : ℂ) := by
+    ext i₁ i₂
+    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+      Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
+    by_cases h1 : i₁ = ⟨0, hD⟩
+    · by_cases h2 : i₂ = ⟨0, hD⟩
+      · subst h1; subst h2
+        simp only [ite_true, and_self, mul_one]
+        calc
+          ∑ j : Fin k, ∑ b : Fin k, (∑ a : Fin k, L j a * ρ a b) * star (L j b)
+            = ∑ j : Fin k, ∑ b : Fin k, ∑ a : Fin k, star (L j b) * L j a * ρ a b := by
+                refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun b _ => ?_
+                rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun a _ => by ring
+          _ = ∑ b : Fin k, ∑ a : Fin k, (∑ j : Fin k, star (L j b) * L j a) * ρ a b := by
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun b _ => ?_
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun a _ => ?_
+                rw [Finset.sum_mul]
+          _ = ∑ b : Fin k, ∑ a : Fin k, (Lᴴ * L) b a * ρ a b := by rfl
+          _ = (defM * ρ).trace := by
+                rw [hL_sq]; simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
+      · simp [h1, h2, Ne.symm h2]
+    · simp [h1, Ne.symm h1]
+  change ((c : ℂ) • A) * ρ * ((c : ℂ) • A)ᴴ + _ = _
+  rw [h0, hrest]
+
+/-- **Trace-Completed CPTP Encoding & Polar-Isometry Recovery Strictly Through `Fin D_wall`:**
+Given any `A : Matrix (Fin D_wall) (Fin k) ℂ` (`0 < D_wall`, `0 < k`) and `δ ≥ 0` with
+`δ_eff := frobNorm (Aᴴ * A - 1) < 1` and `δ_eff ≤ δ`, the concrete encoder
+`Φ_EFT := subspaceTraceCompletedEncoder hD A δ hδ0 hdist : KrausChannel (Fin k) (Fin D_wall) (1 + k)`
+(with NO auxiliary `Fin k` leakage register!) paired with polar-isometry recovery
+`R_EFT : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1)` satisfies:
+`F_e(R_EFT ∘ Φ_EFT) ≥ (1 - δ_eff) / (1 + δ) ≥ (1 - δ) / (1 + δ) ≥ 1 - 2 * δ`. -/
+theorem cptp_subspace_recovery_of_near_isometry {D_wall k : ℕ} (hD : 0 < D_wall) (hk : 0 < k)
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) {δ : ℝ} (hδ0 : 0 ≤ δ)
+    (hdist : frobNorm (Aᴴ * A - 1) ≤ δ) (hdist_lt_one : frobNorm (Aᴴ * A - 1) < 1) :
+    let Φ_EFT := subspaceTraceCompletedEncoder hD A δ hδ0 hdist
+    ∃ (R_EFT : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1)),
+      (∀ ρ, Φ_EFT.apply ρ = subspaceTraceCompletedApply hD A δ ρ) ∧
+      (1 - frobNorm (Aᴴ * A - 1)) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) ∧
       (1 - δ) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) ∧
       1 - 2 * δ ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) := by
+  intro Φ_EFT
+  let δ_eff : ℝ := frobNorm (Aᴴ * A - 1)
+  have hδeff_nn : 0 ≤ δ_eff := frobNorm_nonneg _
   let G : Matrix (Fin k) (Fin k) ℂ := Aᴴ * A
-  have hG_psd : G.PosSemidef := Matrix.posSemidef_conjTranspose_mul_self A
-  have hG_herm : G.IsHermitian := hG_psd.isHermitian
-  have heig_lo : ∀ j : Fin k, 1 - δ ≤ hG_herm.eigenvalues j := fun j => by
-    have := abs_le.mp (eigenvalue_sub_one_abs_le_frobNorm G hG_herm hδ0 hdist j); linarith
-  have heig_hi : ∀ j : Fin k, hG_herm.eigenvalues j ≤ 1 + δ := fun j => by
-    have := abs_le.mp (eigenvalue_sub_one_abs_le_frobNorm G hG_herm hδ0 hdist j); linarith
+  have hG_herm : G.IsHermitian := (Matrix.posSemidef_conjTranspose_mul_self A).isHermitian
+  have heig_lo : ∀ j : Fin k, 1 - δ_eff ≤ hG_herm.eigenvalues j := fun j => by
+    have := abs_le.mp (eigenvalue_sub_one_abs_le_frobNorm G hG_herm hδeff_nn le_rfl j); linarith
   have hG_pd : G.PosDef := by
     rw [hG_herm.posDef_iff_eigenvalues_pos]
     intro j; linarith [heig_lo j]
   have h1d_pos : 0 < 1 + δ := by linarith
-  have h1md_pos : 0 < 1 - δ := by linarith
+  have h1me_pos : 0 < 1 - δ_eff := by linarith
   let invSqrtG : Matrix (Fin k) (Fin k) ℂ := cfc (fun x : ℝ => (Real.sqrt x)⁻¹) G
   let sqrtG : Matrix (Fin k) (Fin k) ℂ := cfc Real.sqrt G
   have hinvSqrt_herm : invSqrtG.IsHermitian := isHermitian_cfc hG_herm _
@@ -706,130 +878,21 @@ theorem cptp_leakage_recovery_of_near_isometry {D_wall k : ℕ} (hk : 0 < k)
             _ = 1 := by dsimp only [invSqrtG, sqrtG]; rw [h1, h4, Matrix.mul_one]
   let W_phys : CodeIsometry D_wall k := ⟨A * invSqrtG, hW_iso⟩
   let c : ℝ := (Real.sqrt (1 + δ))⁻¹
-  let A_tilde : Matrix (Fin D_wall) (Fin k) ℂ := (c : ℂ) • A
   have hc_sq : c ^ 2 = (1 + δ)⁻¹ := by
     dsimp only [c]; rw [inv_pow, Real.sq_sqrt h1d_pos.le]
-  have hdef_psd : (1 - A_tildeᴴ * A_tilde).PosSemidef := by
-    have hmul : A_tildeᴴ * A_tilde = ((1 + δ)⁻¹ : ℂ) • G := by
-      dsimp only [A_tilde, G]
-      rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        Complex.star_def, Complex.conj_ofReal]
-      congr 1; exact_mod_cast (show c * c = (1 + δ)⁻¹ by rw [← sq, hc_sq])
-    rw [hmul]
-    have hsub : 1 - ((1 + δ)⁻¹ : ℂ) • G =
-        cfc (fun x : ℝ => 1 - (1 + δ)⁻¹ * x) G := by
-      have h1 := cfc_smul_add_smul_one hG_herm (-(1 + δ)⁻¹) 1 id
-      simp only [id_eq] at h1
-      rw [show (fun x : ℝ => -(1 + δ)⁻¹ * x + 1) = (fun x : ℝ => 1 - (1 + δ)⁻¹ * x) by
-        funext x; ring] at h1
-      rw [show ((-(1 + δ)⁻¹ : ℝ) : ℂ) = -((1 + δ)⁻¹ : ℂ) by push_cast; rfl,
-        Complex.ofReal_one, one_smul, neg_smul, add_comm, ← sub_eq_add_neg] at h1
-      rw [cfc_id' ℝ (1 - ((1 + δ)⁻¹ : ℂ) • G)] at h1
-      exact h1
-    rw [hsub]
-    refine posSemidef_cfc_of_nonneg hG_herm fun j => ?_
-    have : (1 + δ)⁻¹ * hG_herm.eigenvalues j ≤ 1 := by
-      calc
-        (1 + δ)⁻¹ * hG_herm.eigenvalues j
-          ≤ (1 + δ)⁻¹ * (1 + δ) :=
-            mul_le_mul_of_nonneg_left (heig_hi j) (inv_nonneg.mpr h1d_pos.le)
-        _ = 1 := inv_mul_cancel₀ h1d_pos.ne'
-    linarith
-  let L : Matrix (Fin k) (Fin k) ℂ := cfc Real.sqrt (1 - A_tildeᴴ * A_tilde)
-  have hL_herm : L.IsHermitian := isHermitian_cfc hdef_psd.isHermitian _
-  have hL_sq : Lᴴ * L = 1 - A_tildeᴴ * A_tilde := by
-    rw [hL_herm.eq]
-    have hLmul : L * L = cfc (fun x : ℝ => Real.sqrt x * Real.sqrt x) (1 - A_tildeᴴ * A_tilde) :=
-      cfc_mul_eq hdef_psd.isHermitian Real.sqrt Real.sqrt
-    rw [hLmul]
-    have hspec := cfc_eq_conj_diagonal hdef_psd.isHermitian (fun x : ℝ => Real.sqrt x * Real.sqrt x)
-    have hdiag : (fun j : Fin k => ((Real.sqrt (hdef_psd.isHermitian.eigenvalues j) *
-        Real.sqrt (hdef_psd.isHermitian.eigenvalues j) : ℝ) : ℂ)) =
-        fun j : Fin k => (hdef_psd.isHermitian.eigenvalues j : ℂ) := by
-      funext j
-      exact_mod_cast Real.mul_self_sqrt (hdef_psd.eigenvalues_nonneg j)
-    rw [hspec, hdiag]
-    exact hdef_psd.isHermitian.spectral_theorem.symm
-  let K0 : Matrix (Fin D_wall ⊕ Fin k) (Fin k) ℂ :=
-    Matrix.of fun x j => match x with | .inl i => A_tilde i j | .inr _ => 0
-  let K1 : Matrix (Fin D_wall ⊕ Fin k) (Fin k) ℂ :=
-    Matrix.of fun x j => match x with | .inl _ => 0 | .inr i => L i j
-  let Φ_EFT : KrausChannel (Fin k) (Fin D_wall ⊕ Fin k) 2 :=
-    { K := fun r => if r = 0 then K0 else K1
-      trace_preserving := by
-        rw [Fin.sum_univ_two]
-        simp only [ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false]
-        have hK0 : K0ᴴ * K0 = A_tildeᴴ * A_tilde := by
-          ext a b
-          simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, K0, Matrix.of_apply,
-            Fintype.sum_sum_type, star_zero, zero_mul, Finset.sum_const_zero, add_zero]
-        have hK1 : K1ᴴ * K1 = Lᴴ * L := by
-          ext a b
-          simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, K1, Matrix.of_apply,
-            Fintype.sum_sum_type, star_zero, zero_mul, Finset.sum_const_zero, zero_add]
-        rw [hK0, hK1, hL_sq, add_sub_cancel] }
-  let dec := decodeChannel hk W_phys
-  let R0 : Fin (D_wall + 1) → Matrix (Fin k) (Fin D_wall ⊕ Fin k) ℂ :=
-    fun s => Matrix.of fun j x => match x with | .inl i => dec.K s j i | .inr _ => 0
-  let Rleak : Fin k → Matrix (Fin k) (Fin D_wall ⊕ Fin k) ℂ :=
-    fun l => Matrix.of fun j x => match x with | .inl _ => 0 | .inr i => if j = ⟨0, hk⟩ ∧ i = l then 1 else 0
-  let R_EFT : KrausChannel (Fin D_wall ⊕ Fin k) (Fin k) ((D_wall + 1) + k) :=
-    { K := fun idx =>
-        match (finSumFinEquiv (m := D_wall + 1) (n := k)).symm idx with
-        | .inl s => R0 s
-        | .inr l => Rleak l
-      trace_preserving := by
-        rw [← Equiv.sum_comp (finSumFinEquiv (m := D_wall + 1) (n := k))]
-        simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type]
-        ext x y
-        cases x with
-        | inl ix =>
-          cases y with
-          | inl iy =>
-            have hdec := congrFun (congrFun dec.trace_preserving ix) iy
-            simp only [Matrix.add_apply, Matrix.sum_apply, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, R0, Rleak, Matrix.of_apply, mul_zero,
-              Finset.sum_const_zero, add_zero]
-            simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-              Matrix.one_apply] using hdec
-          | inr iy =>
-            simp [Matrix.add_apply, Matrix.sum_apply, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, R0, Rleak]
-        | inr ix =>
-          cases y with
-          | inl iy =>
-            simp [Matrix.add_apply, Matrix.sum_apply, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, R0, Rleak]
-          | inr iy =>
-            simp only [Matrix.add_apply, Matrix.sum_apply, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, R0, Rleak, Matrix.of_apply, star_zero, zero_mul,
-              Finset.sum_const_zero, zero_add, Matrix.one_apply]
-            rw [Finset.sum_eq_single ix]
-            · rw [Finset.sum_eq_single ⟨0, hk⟩]
-              · by_cases hxy : ix = iy
-                · subst hxy; simp
-                · simp [hxy, Ne.symm hxy]
-              · intro j _ hj; simp [hj]
-              · intro h; exact absurd (Finset.mem_univ _) h
-            · intro l _ hl
-              refine Finset.sum_eq_zero fun j _ => by simp [Ne.symm hl]
-            · intro h; exact absurd (Finset.mem_univ ix) h }
-  have hmain : (1 - δ) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) := by
+  let R_EFT : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1) := decodeChannel hk W_phys
+  have hmain : (1 - δ_eff) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) := by
     rw [entanglementFidelity_kraus_eq]
-    let idx0 : Fin (((D_wall + 1) + k) * 2) :=
-      finProdFinEquiv (finSumFinEquiv (Sum.inl (Fin.last D_wall)), (0 : Fin 2))
+    let idx0 : Fin ((D_wall + 1) * (1 + k)) :=
+      finProdFinEquiv (Fin.last D_wall, finSumFinEquiv (Sum.inl (0 : Fin 1)))
     have hsingle : ‖((R_EFT.comp Φ_EFT).K idx0).trace‖ ^ 2 ≤
-        ∑ idx : Fin (((D_wall + 1) + k) * 2), ‖((R_EFT.comp Φ_EFT).K idx).trace‖ ^ 2 :=
+        ∑ idx : Fin ((D_wall + 1) * (1 + k)), ‖((R_EFT.comp Φ_EFT).K idx).trace‖ ^ 2 :=
       Finset.single_le_sum (f := fun idx => ‖((R_EFT.comp Φ_EFT).K idx).trace‖ ^ 2)
         (fun _ _ => sq_nonneg _) (Finset.mem_univ idx0)
     have hbranch : (R_EFT.comp Φ_EFT).K idx0 = (c : ℂ) • sqrtG := by
-      simp only [KrausChannel.comp, idx0, Equiv.symm_apply_apply, Φ_EFT, R_EFT, ite_true]
-      have hmul : R0 (Fin.last D_wall) * K0 = W_phys.Wᴴ * A_tilde := by
-        ext a b
-        simp only [Matrix.mul_apply, R0, K0, Matrix.of_apply, Fintype.sum_sum_type,
-          mul_zero, Finset.sum_const_zero, add_zero, dec, decodeChannel, Fin.snoc_last]
-      rw [hmul]
-      dsimp only [W_phys, A_tilde]
+      simp only [KrausChannel.comp, idx0, Equiv.symm_apply_apply, Φ_EFT,
+        subspaceTraceCompletedEncoder, R_EFT, decodeChannel, Fin.snoc_last]
+      dsimp only [W_phys]
       rw [Matrix.conjTranspose_mul, hinvSqrt_herm.eq, Matrix.mul_smul, Matrix.mul_assoc]
       change (c : ℂ) • (invSqrtG * G) = (c : ℂ) • sqrtG
       congr 1
@@ -839,43 +902,82 @@ theorem cptp_leakage_recovery_of_near_isometry {D_wall k : ℕ} (hk : 0 < k)
         invSqrtG * G = invSqrtG * (sqrtG * sqrtG) := by rw [h2]
         _ = (invSqrtG * sqrtG) * sqrtG := by rw [Matrix.mul_assoc]
         _ = sqrtG := by rw [h1, one_mul]
-    have htr_ge : (k : ℝ) * (c * Real.sqrt (1 - δ)) ≤ ‖((c : ℂ) • sqrtG).trace‖ := by
+    have htr_ge : (k : ℝ) * (c * Real.sqrt (1 - δ_eff)) ≤ ‖((c : ℂ) • sqrtG).trace‖ := by
       have htr_eq : ((c : ℂ) • sqrtG).trace =
           ((c * ∑ j : Fin k, Real.sqrt (hG_herm.eigenvalues j) : ℝ) : ℂ) := by
         rw [Matrix.trace_smul, smul_eq_mul, trace_cfc_eq_sum hG_herm Real.sqrt]
         push_cast; rfl
       rw [htr_eq, Complex.norm_real, Real.norm_of_nonneg (mul_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))
         (Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _))]
-      have hsum : (k : ℝ) * Real.sqrt (1 - δ) ≤ ∑ j : Fin k, Real.sqrt (hG_herm.eigenvalues j) := by
+      have hsum : (k : ℝ) * Real.sqrt (1 - δ_eff) ≤ ∑ j : Fin k, Real.sqrt (hG_herm.eigenvalues j) := by
         calc
-          (k : ℝ) * Real.sqrt (1 - δ) = ∑ _j : Fin k, Real.sqrt (1 - δ) := by simp
+          (k : ℝ) * Real.sqrt (1 - δ_eff) = ∑ _j : Fin k, Real.sqrt (1 - δ_eff) := by simp
           _ ≤ ∑ j : Fin k, Real.sqrt (hG_herm.eigenvalues j) :=
             Finset.sum_le_sum fun j _ => Real.sqrt_le_sqrt (heig_lo j)
       have hc_nn : 0 ≤ c := inv_nonneg.mpr (Real.sqrt_nonneg _)
       calc
-        (k : ℝ) * (c * Real.sqrt (1 - δ)) = c * ((k : ℝ) * Real.sqrt (1 - δ)) := by ring
+        (k : ℝ) * (c * Real.sqrt (1 - δ_eff)) = c * ((k : ℝ) * Real.sqrt (1 - δ_eff)) := by ring
         _ ≤ c * ∑ j : Fin k, Real.sqrt (hG_herm.eigenvalues j) := mul_le_mul_of_nonneg_left hsum hc_nn
     have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
-    have hsq_ge : (k : ℝ) ^ 2 * ((1 - δ) / (1 + δ)) ≤ ‖((R_EFT.comp Φ_EFT).K idx0).trace‖ ^ 2 := by
+    have hsq_ge : (k : ℝ) ^ 2 * ((1 - δ_eff) / (1 + δ)) ≤ ‖((R_EFT.comp Φ_EFT).K idx0).trace‖ ^ 2 := by
       rw [hbranch]
-      have hlhs_nn : 0 ≤ (k : ℝ) * (c * Real.sqrt (1 - δ)) := by positivity
+      have hlhs_nn : 0 ≤ (k : ℝ) * (c * Real.sqrt (1 - δ_eff)) := by positivity
       calc
-        (k : ℝ) ^ 2 * ((1 - δ) / (1 + δ))
-          = ((k : ℝ) * (c * Real.sqrt (1 - δ))) ^ 2 := by
-              rw [mul_pow, mul_pow, hc_sq, Real.sq_sqrt h1md_pos.le]; ring
+        (k : ℝ) ^ 2 * ((1 - δ_eff) / (1 + δ))
+          = ((k : ℝ) * (c * Real.sqrt (1 - δ_eff))) ^ 2 := by
+              rw [mul_pow, mul_pow, hc_sq, Real.sq_sqrt h1me_pos.le]; ring
         _ ≤ ‖((c : ℂ) • sqrtG).trace‖ ^ 2 := by nlinarith
     calc
-      (1 - δ) / (1 + δ) = (1 / (k : ℝ) ^ 2) * ((k : ℝ) ^ 2 * ((1 - δ) / (1 + δ))) := by
+      (1 - δ_eff) / (1 + δ) = (1 / (k : ℝ) ^ 2) * ((k : ℝ) ^ 2 * ((1 - δ_eff) / (1 + δ))) := by
         field_simp [hk_pos.ne']
       _ ≤ (1 / (k : ℝ) ^ 2) * ∑ idx, ‖((R_EFT.comp Φ_EFT).K idx).trace‖ ^ 2 :=
         mul_le_mul_of_nonneg_left (hsq_ge.trans hsingle) (by positivity)
-  refine ⟨Φ_EFT, R_EFT, hmain, ?_⟩
-  have hstep : 1 - 2 * δ ≤ (1 - δ) / (1 + δ) := by
+  have hmono : (1 - δ) / (1 + δ) ≤ (1 - δ_eff) / (1 + δ) :=
+    div_le_div_of_nonneg_right (by linarith) h1d_pos.le
+  have hlin : 1 - 2 * δ ≤ (1 - δ) / (1 + δ) := by
     rw [le_div_iff₀ h1d_pos]; nlinarith
-  exact hstep.trans hmain
+  exact ⟨R_EFT, subspaceTraceCompletedEncoder_apply hD A δ hδ0 hdist,
+    hmain, hmono.trans hmain, hlin.trans (hmono.trans hmain)⟩
 
 /-!
-## 5. Consolidated Flagship Pillar A & Two-Scale Horizon Duality Theorems
+## 5. Standalone Flagship Pinned Encoder Recovery Theorem
+-/
+
+/-- **Flagship (`v0.5.0` — Pinned `Fin D_wall` CPTP Encoding & Universal Recovery):**
+For any `A : Matrix (Fin D_wall) (Fin k) ℂ` (`0 < D_wall`, `0 < k`) and `0 ≤ δ < 1` obeying
+`frobNorm (Aᴴ * A - 1) ≤ δ`:
+1. The pinned trace-completed map `subspaceTraceCompletedApply hD A δ` (strictly `M_k → M_{D_wall}`,
+   with NO auxiliary `Fin k` leakage register!) is realized by a genuine Kraus-backed CPTP channel
+   `Φ_EFT : KrausChannel (Fin k) (Fin D_wall) (1 + k)`.
+2. **Every** Kraus-backed CPTP channel `Φ_EFT : KrausChannel (Fin k) (Fin D_wall) r` implementing
+   that exact action admits a Kraus-backed CPTP recovery channel
+   `R_EFT : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1)` achieving
+   `(1 - δ) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT)`. -/
+theorem near_isometry_pinned_encoder_recoverable {D_wall k : ℕ} (hD : 0 < D_wall) (hk : 0 < k)
+    (A : Matrix (Fin D_wall) (Fin k) ℂ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
+    (hA : frobNorm (Aᴴ * A - 1) ≤ δ) :
+    (∃ Φ_EFT : KrausChannel (Fin k) (Fin D_wall) (1 + k),
+      ∀ ρ : Matrix (Fin k) (Fin k) ℂ,
+        Φ_EFT.apply ρ = subspaceTraceCompletedApply hD A δ ρ) ∧
+    (∀ {r : ℕ} (Φ_EFT : KrausChannel (Fin k) (Fin D_wall) r),
+      (∀ ρ : Matrix (Fin k) (Fin k) ℂ,
+        Φ_EFT.apply ρ = subspaceTraceCompletedApply hD A δ ρ) →
+      ∃ R_EFT : KrausChannel (Fin D_wall) (Fin k) (D_wall + 1),
+        (1 - δ) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT)) := by
+  refine ⟨⟨subspaceTraceCompletedEncoder hD A δ hδ0 hA,
+    subspaceTraceCompletedEncoder_apply hD A δ hδ0 hA⟩, ?_⟩
+  intro r Φ_EFT hEq
+  obtain ⟨R_EFT, happly, _, hfe1, _⟩ :=
+    cptp_subspace_recovery_of_near_isometry hD hk A hδ0 hA (lt_of_le_of_lt hA hδ1)
+  refine ⟨R_EFT, ?_⟩
+  have heq_f : entanglementFidelity hk (R_EFT.comp Φ_EFT) =
+      entanglementFidelity hk (R_EFT.comp (subspaceTraceCompletedEncoder hD A δ hδ0 hA)) :=
+    entanglementFidelity_eq_of_apply_eq hk fun ρ => by
+      simp only [KrausChannel.comp_apply, hEq ρ, happly ρ]
+  rwa [heq_f]
+
+/-!
+## 6. Consolidated Flagship Pillar A & Two-Scale Horizon Duality Theorems
 -/
 
 /-- **Flagship Pillar A Theorem:** Exact Weingarten rational subspace decoupling identity,
@@ -899,12 +1001,14 @@ theorem twoDesign_subspace_decoupling_and_clifford_witness
 /-- **Flagship Two-Scale Horizon Duality Theorem (`horizon_global_vs_eft_duality`):**
 On any `GluedBondTree` with horizon capacity `D_wall = G.wallDim < d` (`2 ≤ d`),
 1. **Global Breakdown:** Every South-to-North CPTP channel factoring through `G.wallDim` obeys
-   `F_e^global ≤ (D_wall / d)^2 < 1`, and every linear horizon map `V : Fin D_wall ← Fin d`
-   has a nonzero kernel vector.
-2. **Low-Energy EFT Survival:** Simultaneously, for every unitary 2-design `D` on `Fin d`,
-   co-isometric horizon projection `P_D`, and EFT isometry `W : CodeIsometry d k` with
-   `1 ≤ k` and `k^2 ≤ D_wall`, there exists a deterministic wall unitary index `i★` and genuine
-   trace-preserving leakage-completed channels `(Φ_EFT, R_EFT)` achieving
+   `F_e^global ≤ (D_wall / d)^2 < 1`.
+2. **Low-Energy EFT Survival Strictly Through `Fin G.wallDim`:** Simultaneously, for every
+   unitary 2-design `D` on `Fin d`, co-isometric horizon projection `P_D`, and EFT isometry
+   `W : CodeIsometry d k` with `1 ≤ k` and `k^2 ≤ D_wall`, there exists a deterministic wall unitary
+   index `i★` such that the **pinned** trace-completed CPTP encoder
+   `Φ_EFT : KrausChannel (Fin k) (Fin G.wallDim) (1 + k)` (`Φ_EFT.apply = subspaceTraceCompletedApply`)
+   and polar-isometry recovery `R_EFT : KrausChannel (Fin G.wallDim) (Fin k) (G.wallDim + 1)`
+   strictly traverse `Fin G.wallDim` (no auxiliary `Fin k` leakage register!) and achieve
    `1 - 2 * k / √D_wall < F_e^EFT` uniformly in `d`. -/
 theorem horizon_global_vs_eft_duality
     (G : GluedBondTree) (A B : Finset ℕ) {d k : ℕ}
@@ -924,12 +1028,12 @@ theorem horizon_global_vs_eft_duality
       (R_N.comp (Φ_wall_out.comp (Φ_wall_in.comp (net_S.rootErasureChannel A)))) ≤
         ((G.wallDim : ℝ) / (d : ℝ)) ^ 2 ∧
      ((G.wallDim : ℝ) / (d : ℝ)) ^ 2 < 1) ∧
-    (∀ V : Matrix (Fin G.wallDim) (Fin d) ℂ, ∃ v : Fin d → ℂ, v ≠ 0 ∧ V.mulVec v = 0) ∧
     (∃ (i_star : Fin D.m)
-       (Φ_EFT : KrausChannel (Fin k) (Fin G.wallDim ⊕ Fin k) 2)
-       (R_EFT : KrausChannel (Fin G.wallDim ⊕ Fin k) (Fin k) ((G.wallDim + 1) + k)),
-      frobNorm (((((Real.sqrt ((d : ℝ) / (G.wallDim : ℝ)) : ℝ) : ℂ) • (P_D * D.U i_star)) * W.W)ᴴ *
-        ((((Real.sqrt ((d : ℝ) / (G.wallDim : ℝ)) : ℝ) : ℂ) • (P_D * D.U i_star)) * W.W) - 1) ≤ δ ∧
+       (Φ_EFT : KrausChannel (Fin k) (Fin G.wallDim) (1 + k))
+       (R_EFT : KrausChannel (Fin G.wallDim) (Fin k) (G.wallDim + 1)),
+      let A_star := (((Real.sqrt ((d : ℝ) / (G.wallDim : ℝ)) : ℝ) : ℂ) • (P_D * D.U i_star)) * W.W
+      (∀ ρ, Φ_EFT.apply ρ = subspaceTraceCompletedApply G.wallDim_pos A_star δ ρ) ∧
+      frobNorm (A_starᴴ * A_star - 1) ≤ δ ∧
       (1 - δ) / (1 + δ) ≤ entanglementFidelity hk (R_EFT.comp Φ_EFT) ∧
       1 - 2 * (k : ℝ) / Real.sqrt (G.wallDim : ℝ) < entanglementFidelity hk (R_EFT.comp Φ_EFT)) := by
   intro hd0 δ
@@ -950,8 +1054,7 @@ theorem horizon_global_vs_eft_duality
       ((G.wallDim : ℝ) / (d : ℝ)) ^ 2 := by
     refine hglob_min.trans ?_
     have h1 : (((min (min (G.south.rootCutDim A) G.wallDim) (G.north.rootCutDim B) : ℕ) : ℝ) / (d : ℝ)) ≤
-        (G.wallDim : ℝ) / (d : ℝ) := by
-      gcongr
+        (G.wallDim : ℝ) / (d : ℝ) := by gcongr
     have h0 : 0 ≤ (((min (min (G.south.rootCutDim A) G.wallDim) (G.north.rootCutDim B) : ℕ) : ℝ) / (d : ℝ)) := by
       positivity
     nlinarith
@@ -959,8 +1062,6 @@ theorem horizon_global_vs_eft_duality
     have hlt1 : (G.wallDim : ℝ) / (d : ℝ) < 1 := (div_lt_one hd_pos).mpr (by exact_mod_cast hsat)
     have hnn : 0 ≤ (G.wallDim : ℝ) / (d : ℝ) := by positivity
     nlinarith
-  have hker : ∀ V : Matrix (Fin G.wallDim) (Fin d) ℂ, ∃ v : Fin d → ℂ, v ≠ 0 ∧ V.mulVec v = 0 :=
-    fun V => non_isometric_kernel_of_cut_saturation hsat V
   have hδ_lt_ratio : δ < (k : ℝ) / Real.sqrt (G.wallDim : ℝ) := by
     have hlt := twoDesign_subspace_decoupling_lt hd hW_pos hsat.le hk hkd
     have hsq : ((k : ℝ) / Real.sqrt (G.wallDim : ℝ)) ^ 2 = (k : ℝ) ^ 2 / (G.wallDim : ℝ) := by
@@ -1010,9 +1111,12 @@ theorem horizon_global_vs_eft_duality
   have hfrob : frobNorm ((V_ens i_star * W.W)ᴴ * (V_ens i_star * W.W) - 1) ≤ δ := by
     unfold frobNorm
     exact (Real.sqrt_le_iff).mpr ⟨hδ_nn, hi_star⟩
-  obtain ⟨Φ_EFT, R_EFT, hfe1, hfe2⟩ :=
-    cptp_leakage_recovery_of_near_isometry hk (V_ens i_star * W.W) hδ_nn hδ_lt_one hfrob
-  refine ⟨⟨hglob_le, hglob_lt⟩, hker, i_star, Φ_EFT, R_EFT, hfrob, hfe1, ?_⟩
+  obtain ⟨R_EFT, happly, _, hfe1, hfe2⟩ :=
+    cptp_subspace_recovery_of_near_isometry hW_pos hk (V_ens i_star * W.W) hδ_nn hfrob
+      (lt_of_le_of_lt hfrob hδ_lt_one)
+  refine ⟨⟨hglob_le, hglob_lt⟩, i_star,
+    subspaceTraceCompletedEncoder hW_pos (V_ens i_star * W.W) δ hδ_nn hfrob, R_EFT,
+    happly, hfrob, hfe1, ?_⟩
   have h2δ : 2 * δ < 2 * (k : ℝ) / Real.sqrt (G.wallDim : ℝ) := by
     rw [mul_div_assoc]; linarith [hδ_lt_ratio]
   linarith

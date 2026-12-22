@@ -3,9 +3,9 @@
   "solution_module": "SolutionHorizonDuality",
   "theorem_names": [
     "QIG.weyl_heisenberg_wall_cocycle_obstruction_and_cancellation",
-    "QIG.closed_horizon_bottleneck_and_entropy_cone_flip",
-    "QIG.twoDesign_subspace_decoupling_and_clifford_witness",
-    "QIG.horizon_global_vs_eft_duality"
+    "QIG.glued_horizon_graph_minCut_and_bottleneck",
+    "QIG.near_isometry_pinned_encoder_recoverable",
+    "QIG.twoDesign_subspace_distortion_and_overcomplete_witness"
   ],
   "permitted_axioms": [
     "propext",

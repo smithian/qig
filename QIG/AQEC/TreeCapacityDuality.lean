@@ -420,33 +420,30 @@ theorem dropLast_mem_addrs {t : BondTree} {path : List ℕ} (h : path ∈ t.addr
           exact ih p hp_mem h
 
 theorem edgeBondAt_ge_two {t : BondTree} (hge : t.AllBondGeTwo)
-    {path : List ℕ} (hm : path ∈ t.addrs) (hne : path ≠ []) :
-    2 ≤ t.edgeBondAt path := by
+    {path : List ℕ} (hm : path ∈ t.addrs) (hne : path ≠ []) : 2 ≤ t.edgeBondAt path := by
   induction t using BondTree.ind generalizing path with
   | leaf _ =>
     cases path with
     | nil => exact absurd rfl hne
-    | cons i rest => simp at hm
+    | cons _ _ => exact False.elim (List.cons_ne_nil _ _ (List.mem_singleton.mp hm))
   | node ch ih =>
     rw [allBondGeTwo_node] at hge
     cases path with
     | nil => exact absurd rfl hne
     | cons i rest =>
-      rw [mem_addrs_iff_subtreeAt_isSome] at hm
-      simp only [subtreeAt] at hm
+      rw [mem_addrs_iff_subtreeAt_isSome] at hm; simp only [subtreeAt] at hm
       cases hget : ch[i]? with
-      | none => simp [hget] at hm
+      | none => rw [hget] at hm; exact False.elim (Bool.false_ne_true hm)
       | some p =>
         rw [hget] at hm
         have hi : i < ch.length := (List.getElem?_eq_some_iff.mp hget).1
         have hp_mem : p ∈ ch := by
-          rw [List.getElem?_eq_getElem hi] at hget
-          exact (Option.some.inj hget) ▸ List.getElem_mem hi
+          rw [List.getElem?_eq_getElem hi] at hget; exact (Option.some.inj hget) ▸ List.getElem_mem hi
         simp only [edgeBondAt, hget]
         cases rest with
         | nil => exact (hge p hp_mem).1
-        | cons j rest' =>
-          exact ih p hp_mem (hge p hp_mem).2 ((mem_addrs_iff_subtreeAt_isSome p.2 _).mpr hm) (by simp)
+        | cons _ _ =>
+          exact ih p hp_mem (hge p hp_mem).2 ((mem_addrs_iff_subtreeAt_isSome p.2 _).mpr hm) (List.cons_ne_nil _ _)
 
 /-- Vertex subtype of `t`. -/
 abbrev Vertex (t : BondTree) := {p : List ℕ // p ∈ t.addrs}
@@ -571,7 +568,7 @@ def isLeafVertex (t : BondTree) (v : t.Vertex) : Bool :=
 def edgeWeight (t : BondTree) (e : Sym2 t.Vertex) : ℝ :=
   let u := e.out.1
   let v := e.out.2
-  Real.logb 2 (t.edgeBondAt (if u.1.length < v.1.length then v.1 else u.1) : ℝ)
+  Real.logb ((2 : ℕ) : ℝ) (t.edgeBondAt (if u.1.length < v.1.length then v.1 else u.1) : ℝ)
 
 /-- Boundary leaf vertices whose leaf ID lies in `A`. -/
 def leafVertices (t : BondTree) (A : Finset ℕ) : Finset t.Vertex :=
@@ -613,7 +610,8 @@ theorem edgeWeight_pos {t : BondTree} (hge : t.AllBondGeTwo)
     by_cases h : e.out.1.1.length < e.out.2.1.length
     · rw [ite_eq_left h]; exact e.out.2.2
     · rw [ite_eq_right h]; exact e.out.1.2
-  exact Real.logb_pos (by norm_num) (by exact_mod_cast lt_of_lt_of_le (by decide : 1 < 2) (edgeBondAt_ge_two hge hm_mem hne))
+  exact Real.logb_pos (Nat.one_lt_cast.mpr Nat.one_lt_two)
+    (Nat.one_lt_cast.mpr (lt_of_lt_of_le Nat.one_lt_two (edgeBondAt_ge_two hge hm_mem hne)))
 
 /-- Canonical `WeightedBoundaryGraph` associated to a bond-weighted tree `t`. -/
 def toWeightedGraph (t : BondTree) (hge : t.AllBondGeTwo) :
@@ -733,7 +731,7 @@ private lemma croftonMeasure_eq_sum_nonroot (t : BondTree) (hge : t.AllBondGeTwo
           Sym2.eq_iff.mp (Quot.out_eq s(e.out.1, e.out.2))
         rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> tauto
       have hw : t.edgeWeight e = Real.logb 2 (t.edgeBondAt e.out.2.1 : ℝ) := by
-        unfold edgeWeight; simp only [hlt, ↓reduceIte]
+        unfold edgeWeight; simp only [hlt, ↓reduceIte, Nat.cast_ofNat]
       change (if edgeCrosses U e then t.edgeWeight e else 0) = _
       rw [hcr, hw]
       by_cases hiff : e.out.1 ∈ U ↔ e.out.2 ∈ U <;> simp [hiff]
@@ -751,7 +749,7 @@ private lemma croftonMeasure_eq_sum_nonroot (t : BondTree) (hge : t.AllBondGeTwo
           Sym2.eq_iff.mp (Quot.out_eq s(e.out.1, e.out.2))
         rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> tauto
       have hw : t.edgeWeight e = Real.logb 2 (t.edgeBondAt e.out.1.1 : ℝ) := by
-        unfold edgeWeight; simp only [hnlt, ↓reduceIte]
+        unfold edgeWeight; simp only [hnlt, ↓reduceIte, Nat.cast_ofNat]
       change (if edgeCrosses U e then t.edgeWeight e else 0) = _
       rw [hcr, hw]
       by_cases hiff : e.out.2 ∈ U ↔ e.out.1 ∈ U <;> simp [hiff]
@@ -3089,11 +3087,17 @@ theorem binaryDepth2Tree_allBondGeTwo : binaryDepth2Tree.AllBondGeTwo :=
   ⟨le_refl 2, ⟨le_refl 2, trivial, le_refl 2, trivial, trivial⟩,
    le_refl 2, ⟨le_refl 2, trivial, le_refl 2, trivial, trivial⟩, trivial⟩
 
-theorem binaryDepth2Tree_nodupLeaves : binaryDepth2Tree.NodupLeaves := by
-  simp [binaryDepth2Tree, BondTree.NodupLeaves, BondTree.leafIds, BondTree.leafIdsList]
+theorem binaryDepth2Tree_nodupLeaves : binaryDepth2Tree.NodupLeaves :=
+  (List.Pairwise.cons (fun _ h he => (List.mem_cons.mp h).elim (fun e => Nat.noConfusion (he.trans e))
+      fun h => (List.mem_cons.mp h).elim (fun e => Nat.noConfusion (he.trans e))
+        fun h => Nat.noConfusion (he.trans (List.mem_singleton.mp h)))
+    (List.Pairwise.cons (fun _ h he => (List.mem_cons.mp h).elim (fun e => Nat.noConfusion (Nat.succ.inj (he.trans e)))
+        fun h => Nat.noConfusion (Nat.succ.inj (he.trans (List.mem_singleton.mp h))))
+      (List.Pairwise.cons (fun _ h he => Nat.noConfusion (Nat.succ.inj (Nat.succ.inj (he.trans (List.mem_singleton.mp h)))))
+        (List.Pairwise.cons (fun _ h => (List.not_mem_nil h).elim) List.Pairwise.nil))) :
+    List.Pairwise (· ≠ ·) [0, 1, 2, 3])
 
-theorem binaryDepth2Tree_isInternal : binaryDepth2Tree.IsInternal := by
-  simp [binaryDepth2Tree, BondTree.IsInternal]
+theorem binaryDepth2Tree_isInternal : binaryDepth2Tree.IsInternal := List.cons_ne_nil _ _
 
 theorem binaryDepth2Tree_rootFullDim : binaryDepth2Tree.rootFullDim = 16 := by
   simp [binaryDepth2Tree, BondTree.rootFullDim, BondTree.rootRegionDim,

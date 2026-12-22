@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== 1. Scanning QIG/, QIG.lean, Solution.lean, Challenge.lean for banned cheat tokens ==="
+echo "=== 1. Scanning QIG/, QIG.lean, Solution*.lean, and Challenge*.lean for banned cheat tokens ==="
 if grep -rnE "(^|[^[:alnum:]_])(skipKernelTC|implemented_by|extern|native_decide|admit|axiom|opaque)([^[:alnum:]_]|$)" \
-  QIG QIG.lean Solution.lean Challenge.lean; then
+  QIG QIG.lean Solution.lean Challenge.lean \
+  SolutionCroftonAQEC.lean ChallengeCroftonAQEC.lean \
+  SolutionHorizonDuality.lean ChallengeHorizonDuality.lean \
+  SolutionCyclicDynamics.lean ChallengeCyclicDynamics.lean; then
   echo "FAIL: Found forbidden cheat token!"
   exit 1
 fi
-echo "PASS: Zero banned cheat tokens in QIG/, QIG.lean, Solution.lean, Challenge.lean."
+echo "PASS: Zero banned cheat tokens across QIG/, QIG.lean, Solution*.lean, and Challenge*.lean."
 
-echo "=== 2. Scanning QIG/, QIG.lean, and Solution.lean for sorry ==="
+echo "=== 2. Scanning QIG/, QIG.lean, and Solution*.lean for sorry ==="
 if grep -rnE "(^|[^[:alnum:]_])sorry([^[:alnum:]_]|$)" \
-  QIG QIG.lean Solution.lean; then
-  echo "FAIL: Found sorry in QIG/, QIG.lean, or Solution.lean!"
+  QIG QIG.lean Solution.lean SolutionCroftonAQEC.lean SolutionHorizonDuality.lean SolutionCyclicDynamics.lean; then
+  echo "FAIL: Found sorry in QIG/, QIG.lean, or Solution*.lean!"
   exit 1
 fi
-echo "PASS: Zero sorry occurrences across QIG/, QIG.lean, and Solution.lean."
-echo "NOTE: Challenge.lean intentionally contains Comparator placeholder sorrys (checked separately against Solution via lake comparator)."
+echo "PASS: Zero sorry occurrences across QIG/, QIG.lean, and Solution*.lean."
+echo "NOTE: Challenge*.lean intentionally contain Comparator placeholder sorrys (checked separately via lake comparator)."
 
 if [[ "${1:-}" == "--full-clean" ]]; then
   echo "=== 3. Running full clean Lean 4 build (lake clean && lake build) ==="
@@ -27,18 +30,44 @@ else
 fi
 build_log="$(mktemp)"
 trap 'rm -f "${build_log}"' EXIT
-lake build 2>&1 | tee "${build_log}"
+lake build QIG Solution SolutionCroftonAQEC SolutionHorizonDuality SolutionCyclicDynamics 2>&1 | tee "${build_log}"
 if grep -qiE "warning:" "${build_log}"; then
   echo "FAIL: Warnings detected during lake build!"
   exit 1
 fi
 echo "PASS: Cold build succeeded with 0 errors and 0 warnings."
 
-echo "=== 4. Running built-in Lean kernel checker (QIG & Solution) ==="
-ulimit -n 4096 2>/dev/null || true
-lake env leanchecker QIG
-lake env leanchecker Solution
-echo "PASS: leanchecker verified all exported declarations in QIG and Solution."
+echo "=== 4. Running built-in Lean kernel checker sequentially (20 QIG modules + 4 Solution*) ==="
+ulimit -n 61440 2>/dev/null || true
+for mod in \
+  QIG.PartialTrace \
+  QIG.ChoiKraus \
+  QIG.PurityEntanglementBound \
+  QIG.ChoiEquivalence \
+  QIG.PartialTransposePPT \
+  QIG.BondDimensionFloor \
+  QIG.ChannelFidelity \
+  QIG.KnillLaflammeQEC \
+  QIG.OperatorLogConvexity \
+  QIG.QuantumEntropyDPI \
+  QIG.ApproximateQEC \
+  QIG.Kinematic.CroftonTree \
+  QIG.Kinematic.EntropyCone \
+  QIG.AQEC.TreeCapacityDuality \
+  QIG.Wall.WeylHeisenbergCocycle \
+  QIG.Kinematic.ClosedHorizonGraph \
+  QIG.AQEC.NonIsometricSubspaceQEC \
+  QIG.AQEC.TwoDesignDim8 \
+  QIG.Cyclic.OverlappingWedges \
+  QIG.Dynamics.LoopedScrambling \
+  Solution \
+  SolutionCroftonAQEC \
+  SolutionHorizonDuality \
+  SolutionCyclicDynamics; do
+  lake env leanchecker "$mod"
+  echo "  PASS leanchecker: $mod"
+done
+echo "PASS: leanchecker verified all 24 modules (20 QIG.* + 4 Solution*)."
 
 echo "=== 5. Running Lean kernel #print axioms audit ==="
 axioms_out="$(lake env lean --stdin <<'EOF'
@@ -251,6 +280,29 @@ import Solution
 #print axioms QIG.partialTraceThird_apply
 #print axioms QIG.strong_subadditivity_posDef
 #print axioms QIG.strong_subadditivity_vonNeumannEntropy
+
+-- v0.3.0: Crofton-AQEC Tree Capacity Duality (3)
+#print axioms QIG.crofton_tree_hyperbolicity_and_entropy_cone
+#print axioms QIG.crofton_tree_capacity_phase_transition
+#print axioms QIG.hyperbolic_tree_saturation_witness
+
+-- v0.4.0 / v0.5.0: Wall Cocycles, Glued Horizons & Finite 2-Design Subspace Decoupling (8)
+#print axioms QIG.projective_irrep_dim_dvd
+#print axioms QIG.weyl_heisenberg_wall_cocycle_obstruction_and_cancellation
+#print axioms QIG.GluedBondTree.gluedGraph_southToNorth_minCut_le
+#print axioms QIG.not_isTree_gluedBinaryDepth2
+#print axioms QIG.ghz3Reduced_tripartiteInfo_eq_log_two
+#print axioms QIG.glued_horizon_graph_minCut_and_bottleneck
+#print axioms QIG.near_isometry_pinned_encoder_recoverable
+#print axioms QIG.twoDesign_subspace_distortion_and_overcomplete_witness
+
+-- v0.5.0: Cyclic CP-to-CPTP Cut Regauging, [[5,1,3]] & Looped Scrambling (6)
+#print axioms QIG.cp_cut_regauging_factorsThroughCut
+#print axioms QIG.cyclic_cp_cut_regauging_and_wheel5_bottleneck
+#print axioms QIG.pentagon_code_overlapping_wedges_and_decoupling
+#print axioms QIG.ihssStep_not_twoDesign
+#print axioms QIG.ihssStep_hasGap
+#print axioms QIG.looped_scrambling_contraction_and_multi_subspace_distortion
 EOF
 )"
 echo "${axioms_out}"
@@ -269,7 +321,7 @@ dep_lines = [
     for ln in out.splitlines()
     if "depends on axioms:" in ln or "does not depend on any axioms" in ln
 ]
-expected = 188
+expected = 205
 if len(entries) != expected or len(dep_lines) != expected:
     print(f"FAIL: Expected {expected} audited theorems, got {len(entries)} entries / {len(dep_lines)} lines")
     sys.exit(1)

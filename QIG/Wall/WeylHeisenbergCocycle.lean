@@ -386,8 +386,8 @@ theorem bellVec_fixed_by_cross_sector_weyl {d : ℕ} (hd : 0 < d) :
       simp [hne]
     · intro h; exact absurd (Finset.mem_univ ai) h
 
-/-- Diagonal action of `(g₁, g₂, g₃) ∈ U(1)³` on the three branching pieces
-`(1, 3, 3̄) ⊕ (3̄, 1, 3) ⊕ (3, 3̄, 1)` of the `27` of `E_6`. -/
+/-- Diagonal 3-scalar phase action of `(g₁, g₂, g₃) ∈ ℂ³` on `Fin 3 × (Fin 3 × Fin 3)`
+(supporting check for the central-phase cancellation remark). -/
 def e6Branch27Action (g₁ g₂ g₃ : ℂ) :
     Matrix (Fin 3 × (Fin 3 × Fin 3)) (Fin 3 × (Fin 3 × Fin 3)) ℂ :=
   Matrix.diagonal fun p =>
@@ -396,9 +396,9 @@ def e6Branch27Action (g₁ g₂ g₃ : ℂ) :
     | 1 => star g₁ * g₃
     | 2 => g₁ * star g₂
 
-/-- **Concrete `d = 3` `(SU(3)_m × E_6) / ℤ_3` Central-Phase Cancellation Witness:**
-The generator `Z_6 = (1, ζ, ζ⁻¹)` acts as `ζ⁻¹` on every summand of `27 = (1,3,3̄) ⊕ (3̄,1,3) ⊕ (3,3̄,1)`,
-so `(ζ • I_3) ⊗ Z_6 = I_{81}`, and the qutrit magnetic commutator `ζ⁻¹` cancels the flat commutator `ζ`. -/
+/-- **Supporting 3-Scalar Central-Phase Check:**
+For `ζ = rootOfUnity 3`, the diagonal action `e6Branch27Action 1 ζ ζ⁻¹` equals `ζ⁻¹ • 1`,
+so `(ζ • I_3) ⊗ e6Branch27Action 1 ζ ζ⁻¹ = 1` (algebraic scalar cancellation check). -/
 theorem su3_e6_z3_cocycle_cancellation :
     let ζ := rootOfUnity 3
     e6Branch27Action 1 ζ ζ⁻¹ = ζ⁻¹ • (1 : Matrix (Fin 3 × (Fin 3 × Fin 3)) (Fin 3 × (Fin 3 × Fin 3)) ℂ) ∧
@@ -536,46 +536,26 @@ theorem bargmannLoop_gauge_invariant {m d : ℕ} (hm : 0 < m)
 ## 5. Consolidated Flagship Pillar W Theorem
 -/
 
-/-- **Flagship Pillar W Theorem:** Unifies the qudit Weyl–Heisenberg commutation relation,
-single-sector obstruction, projective representation dimension floor `d ≤ N`, cross-sector
-cocycle cancellation (including the concrete `d = 3` `(SU(3)_m × E_6)/ℤ_3` witness), and the
-algebraic rank-1 projector Berry commutator identity (`0` `MeasureTheory`). -/
+/-- **Flagship Pillar W Theorem:** Unifies (1) the qudit Weyl–Heisenberg commutation relation,
+(2) the projective representation divisibility floor `d ∣ N`, and (3) cross-sector projective
+cocycle cancellation (`0` `MeasureTheory`). Single-sector eigenvector obstruction, the algebraic
+rank-1 projector Berry commutator, Bargmann loop gauge invariance, and the 3-scalar central-phase
+check remain supporting lemmas in this module. -/
 theorem weyl_heisenberg_wall_cocycle_obstruction_and_cancellation
-    {d N : ℕ} (hd : 2 ≤ d) (hN : 0 < N) :
+    {d N : ℕ} (hd : 2 ≤ d) (_hN : 0 < N) :
     let hd0 : 0 < d := Nat.lt_of_lt_of_le Nat.zero_lt_two hd
     (weylClock d * weylShift d hd0 * (weylClock d)ᴴ * (weylShift d hd0)ᴴ =
       rootOfUnity d • 1) ∧
-    (∀ ψ : Fin d → ℂ,
-      (weylClock d * weylShift d hd0 * (weylClock d)ᴴ * (weylShift d hd0)ᴴ).mulVec ψ = ψ →
-      ψ = 0) ∧
     (∀ (U V : Matrix (Fin N) (Fin N) ℂ), Uᴴ * U = 1 → Vᴴ * V = 1 →
-      U * V = rootOfUnity d • (V * U) → d ≤ N) ∧
+      U * V = rootOfUnity d • (V * U) → d ∣ N) ∧
     ((weylClock d ⊗ₖ (weylClock d)ᴴ) * (weylShift d hd0 ⊗ₖ weylShift d hd0) *
-      (weylClock d ⊗ₖ (weylClock d)ᴴ)ᴴ * (weylShift d hd0 ⊗ₖ weylShift d hd0)ᴴ = 1) ∧
-    (e6Branch27Action 1 (rootOfUnity 3) (rootOfUnity 3)⁻¹ =
-      (rootOfUnity 3)⁻¹ • (1 : Matrix (Fin 3 × (Fin 3 × Fin 3)) (Fin 3 × (Fin 3 × Fin 3)) ℂ) ∧
-     ((rootOfUnity 3) • (1 : Matrix (Fin 3) (Fin 3) ℂ)) ⊗ₖ
-      e6Branch27Action 1 (rootOfUnity 3) (rootOfUnity 3)⁻¹ = 1) ∧
-    (∀ (n dn_u dn_v : Fin d → ℂ),
-      star n ⬝ᵥ n = 1 →
-      star n ⬝ᵥ dn_u + star dn_u ⬝ᵥ n = 0 →
-      star n ⬝ᵥ dn_v + star dn_v ⬝ᵥ n = 0 →
-      (pureProjector n *
-        ((Matrix.vecMulVec dn_u (star n) + Matrix.vecMulVec n (star dn_u)) *
-         (Matrix.vecMulVec dn_v (star n) + Matrix.vecMulVec n (star dn_v)) -
-         (Matrix.vecMulVec dn_v (star n) + Matrix.vecMulVec n (star dn_v)) *
-         (Matrix.vecMulVec dn_u (star n) + Matrix.vecMulVec n (star dn_u)))).trace =
-        (star dn_u ⬝ᵥ dn_v) - (star dn_v ⬝ᵥ dn_u)) := by
+      (weylClock d ⊗ₖ (weylClock d)ᴴ)ᴴ * (weylShift d hd0 ⊗ₖ weylShift d hd0)ᴴ = 1) := by
   intro hd0
-  refine ⟨weylClock_weylShift_comm hd0, ?_, ?_, ?_, ?_, ?_⟩
-  · exact single_sector_cocycle_obstruction (weylClock d) (weylShift d hd0) (rootOfUnity d)
-      (rootOfUnity_ne_one hd) (weylClock_weylShift_comm hd0)
+  refine ⟨weylClock_weylShift_comm hd0, ?_, ?_⟩
   · intro U V hU hV hcomm
-    exact projective_irrep_dim_ge hd0 hN U V hU hV (rootOfUnity d)
+    exact projective_irrep_dim_dvd hd0 U V hU hV (rootOfUnity d)
       (rootOfUnity_pow_eq_one hd0) (fun k hk0 hkd => rootOfUnity_pow_ne_one hk0 hkd) hcomm
   · exact (bellVec_fixed_by_cross_sector_weyl hd0).1
-  · exact ⟨su3_e6_z3_cocycle_cancellation.1, su3_e6_z3_cocycle_cancellation.2.1⟩
-  · exact fun n dn_u dn_v hu hdu hdv => rankOne_projector_berry_commutator n dn_u dn_v hu hdu hdv
 
 end QIG
 end
